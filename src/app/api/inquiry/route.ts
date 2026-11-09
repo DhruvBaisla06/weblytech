@@ -5,7 +5,8 @@ import { configurationIssues, configuredChannels, deliver } from "@/lib/server/d
 import { processEmailLog } from "@/lib/server/email/outbox";
 import { parseMeta, type Attribution } from "@/lib/server/attribution";
 import { newReference, storeInquiry } from "@/lib/server/leads";
-import { rateLimit } from "@/lib/server/rate-limit";
+import { trustedClientIp } from "@/lib/server/client-ip";
+import { rateLimit, sharedRateLimit } from "@/lib/server/rate-limit";
 
 /**
  * POST /api/inquiry: project inquiry endpoint.
@@ -28,6 +29,8 @@ import { rateLimit } from "@/lib/server/rate-limit";
 const MAX_BYTES = 32 * 1024;
 const MIN_FILL_MS = 3000;
 const IP_LIMIT = { limit: 5, windowMs: 10 * 60_000 };
+/** Stored inquiries per client per day. Enforced in the shared (database) limiter. */
+const IP_DAY_LIMIT = { limit: 25, windowMs: 24 * 60 * 60_000 };
 const EMAIL_LIMIT = { limit: 3, windowMs: 60 * 60_000 };
 
 let warnedAboutConfig = false;
@@ -36,9 +39,8 @@ function json(body: InquiryResponse, status: number, headers: Record<string, str
   return Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }
 
-function clientIp(req: Request) {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
-}
+/** Trusted address only (see lib/server/client-ip.ts): never the client-controlled leftmost X-Forwarded-For entry. */
+const clientIp = (req: Request) => trustedClientIp(req.headers);
 
 function sameOrigin(req: Request) {
   const origin = req.headers.get("origin");
@@ -99,14 +101,18 @@ export async function POST(request: Request) {
   const errors = validateInquiry(inquiry);
   if (Object.keys(errors).length) return json({ ok: false, error: "Please fix the highlighted fields.", errors }, 422);
 
-  const emailCheck = rateLimit(`email:${inquiry.email.trim().toLowerCase()}`, EMAIL_LIMIT.limit, EMAIL_LIMIT.windowMs);
-  if (!emailCheck.allowed) {
-    return json(
-      { ok: false, error: "We already received several inquiries from this address. We will be in touch soon.", retryAfter: emailCheck.retryAfterSeconds },
-      429,
-      { "Retry-After": String(emailCheck.retryAfterSeconds) },
-    );
-  }
+  // Authoritative, multi-instance limits (PostgreSQL). Only requests that passed validation reach this point,
+  // so malformed traffic never writes to the database.
+  const ip = clientIp(request);
+  const limited = async (check: ReturnType<typeof sharedRateLimit>, error: string) => {
+    const r = await check;
+    return r.allowed ? null : json({ ok: false, error, retryAfter: r.retryAfterSeconds }, 429, { "Retry-After": String(r.retryAfterSeconds) });
+  };
+  const blocked =
+    (await limited(sharedRateLimit(`inq-ip:${ip}`, IP_LIMIT.limit, IP_LIMIT.windowMs), "Too many inquiries from this connection. Please try again later.")) ??
+    (await limited(sharedRateLimit(`inq-ip-day:${ip}`, IP_DAY_LIMIT.limit, IP_DAY_LIMIT.windowMs), "Too many inquiries from this connection today. Please try again tomorrow.")) ??
+    (await limited(sharedRateLimit(`inq-email:${inquiry.email.trim().toLowerCase()}`, EMAIL_LIMIT.limit, EMAIL_LIMIT.windowMs), "We already received several inquiries from this address. We will be in touch soon."));
+  if (blocked) return blocked;
 
   const issues = configurationIssues();
   if (issues.length && !warnedAboutConfig) {

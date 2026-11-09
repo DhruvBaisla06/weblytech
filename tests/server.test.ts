@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { emptyInquiry, type Inquiry } from "@/lib/inquiry";
 import { rateLimit } from "@/lib/server/rate-limit";
 
@@ -41,6 +41,12 @@ async function loadRoute() {
   vi.resetModules();
   return (await import("@/app/api/inquiry/route")).POST;
 }
+
+beforeEach(() => {
+  // Tests simulate one trusted proxy: the last X-Forwarded-For entry is the client. Without this the route
+  // (correctly) ignores the header and every request shares the "unknown" bucket.
+  vi.stubEnv("TRUST_PROXY_HOPS", "1");
+});
 
 afterEach(() => {
   vi.unstubAllEnvs();

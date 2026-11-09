@@ -53,9 +53,9 @@ function DepartmentLights({ id }: { id: DepartmentId }) {
       {spots.map((s, i) => (
         <ConfiguredSpot key={i} dept={id} config={s} shadows={quality === "high" && !!s.castShadow} />
       ))}
-      {points.map((p, i) => (
-        <ConfiguredPoint key={i} dept={id} config={p} />
-      ))}
+      {/* Every light is evaluated per pixel; the fill point lights are the first thing dropped on the lite tier. */}
+      {quality !== "lite" &&
+        points.map((p, i) => <ConfiguredPoint key={i} dept={id} config={p} />)}
       <ConfiguredSpot dept={id} config={rim} shadows={false} channel="rim" />
     </group>
   );

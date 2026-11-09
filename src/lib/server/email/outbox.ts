@@ -3,6 +3,7 @@ import { db } from "@/lib/server/db";
 import { appUrl } from "@/lib/seo";
 import { getSettings } from "@/lib/server/settings";
 import { DeliveryError, emailConfigured, postWebhook, sendEmail, webhookConfigured } from "./provider";
+import { assessRecipient, domainAcceptsMail, envNumber } from "./recipient";
 import { agencyNotification, prospectConfirmation, type LeadForEmail } from "./templates";
 
 /**
@@ -24,6 +25,48 @@ const crmLeadUrl = (id: string) => {
   }
 };
 
+/** Daily ceilings (rolling 24h). Defaults sit under Resend's free tier (100/day); raise them with your plan. */
+const DAY_MS = 86_400_000;
+export const limits = () => ({
+  confirmationsPerDay: envNumber("INQUIRY_CONFIRMATION_DAILY_CAP", 60),
+  notificationsPerDay: envNumber("INQUIRY_NOTIFICATION_DAILY_CAP", 200),
+});
+
+/**
+ * Abuse gate for the two email kinds that a public visitor can trigger. Returns the reason to SKIP a message, or null to send.
+ * Runs on every attempt (first send, cron retry, manual "Retry"), so a retry cannot bypass it. Skipped rows keep the lead:
+ * the inquiry is still stored and the team is still notified.
+ */
+async function sendBlockReason(log: { id: string; kind: string; channel: string; toAddress: string; createdAt: Date }): Promise<string | null> {
+  if (log.channel !== "EMAIL") return null;
+  const since = new Date(Date.now() - DAY_MS);
+  if (log.kind === "PROSPECT_CONFIRMATION") {
+    const check = assessRecipient(log.toAddress);
+    if (!check.ok) return `Confirmation not sent: ${check.reason}.`;
+    const domain = log.toAddress.trim().toLowerCase().split("@")[1];
+    if (!(await domainAcceptsMail(domain))) return "Confirmation not sent: the recipient's domain does not accept email.";
+    // Already sent to this address in the last 24h, OR an older row for it is in flight right now (claimed, not yet SENT).
+    const repeat = await db().emailLog.count({
+      where: {
+        kind: "PROSPECT_CONFIRMATION",
+        toAddress: { equals: log.toAddress.trim(), mode: "insensitive" },
+        NOT: { id: log.id },
+        OR: [
+          { status: "SENT", sentAt: { gte: since } },
+          { status: { in: ["PENDING", "FAILED"] }, attempts: { gt: 0 }, nextAttemptAt: { gt: new Date() }, createdAt: { lt: log.createdAt } },
+        ],
+      },
+    });
+    if (repeat > 0) return "Confirmation not sent: this address already received one in the last 24 hours.";
+    const sent = await db().emailLog.count({ where: { kind: "PROSPECT_CONFIRMATION", status: "SENT", sentAt: { gte: since } } });
+    if (sent >= limits().confirmationsPerDay) return `Confirmation not sent: daily limit of ${limits().confirmationsPerDay} confirmations reached (resets on a rolling 24h window; use Retry later).`;
+  } else if (log.kind === "AGENCY_NOTIFICATION") {
+    const sent = await db().emailLog.count({ where: { kind: "AGENCY_NOTIFICATION", status: "SENT", sentAt: { gte: since } } });
+    if (sent >= limits().notificationsPerDay) return `Team notification not sent: daily limit of ${limits().notificationsPerDay} reached. The lead is saved in the CRM.`;
+  }
+  return null;
+}
+
 export async function processEmailLog(id: string): Promise<"SENT" | "FAILED" | "GAVE_UP" | "SKIPPED" | "NOOP"> {
   const log = await db().emailLog.findUnique({ where: { id } });
   if (!log || (log.status !== "PENDING" && log.status !== "FAILED")) return "NOOP";
@@ -35,6 +78,15 @@ export async function processEmailLog(id: string): Promise<"SENT" | "FAILED" | "
   });
   if (claimed.count === 0) return "NOOP";
   const attempt = log.attempts + 1;
+
+  // Abuse gate. It runs AFTER the claim so that two concurrent rows for the same address cannot both pass: the claim marks a row
+  // as in flight, and the older row wins (see sendBlockReason).
+  const blockReason = await sendBlockReason(log);
+  if (blockReason) {
+    await db().emailLog.update({ where: { id }, data: { status: "SKIPPED", lastError: blockReason.slice(0, 300), nextAttemptAt: null } });
+    if (log.leadId) await db().leadActivity.create({ data: { leadId: log.leadId, type: "DELIVERY", body: `${label(log.kind)} skipped. ${blockReason}`, meta: { emailLogId: id } } });
+    return "SKIPPED";
+  }
 
   const fail = async (message: string, permanent: boolean) => {
     const gaveUp = permanent || attempt >= MAX_ATTEMPTS;

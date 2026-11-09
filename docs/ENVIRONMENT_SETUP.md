@@ -142,3 +142,22 @@ See `docs/DEPLOYMENT.md`, section "Configuring the domain". The PDF lists `www.w
 - [ ] `NEXT_PUBLIC_SITE_URL` is set to the live domain.
 - [ ] Database backups are enabled.
 - [ ] The privacy notice is reviewed (`docs/PRIVACY-DATA-INVENTORY.md`).
+
+
+## Abuse protection and rate limiting (Phase 0.1)
+
+The public inquiry form can store leads and trigger a confirmation email to an address the visitor typed, so it is protected in layers:
+
+| Layer | Where | Scope |
+|---|---|---|
+| Trusted client IP | `src/lib/server/client-ip.ts` | On Vercel: `x-vercel-forwarded-for` (set by the edge; clients cannot forge it). Self-hosted: `TRUST_PROXY_HOPS=N` reads the Nth entry from the right of `X-Forwarded-For`. Otherwise one shared "unknown" bucket. The leftmost `X-Forwarded-For` entry is never trusted. IPv6 is keyed by /64. |
+| First gate (per instance) | `rate-limit.ts` `rateLimit` | In-memory, cheap, runs before validation: 5 requests / 10 min per client. |
+| Shared limiter (all instances) | `rate-limit.ts` `sharedRateLimit` | PostgreSQL table `RateLimit` (atomic upsert, DB clock). Runs only after validation: 5 stored inquiries / 10 min and 25 / day per client, 3 / hour per email. Needs `DATABASE_URL` and migration `20261109000000_rate_limit`. Without a database it falls back to per-instance memory. |
+| Recipient checks | `email/recipient.ts` | Prospect confirmation is skipped (lead still stored, team still notified) for malformed, reserved (`.invalid`, `example.com`, ...) and well-known disposable domains, and for domains with no MX/address record (fails open on DNS errors). |
+| Per-recipient and daily caps | `email/outbox.ts` | One confirmation per address per rolling 24 h; `INQUIRY_CONFIRMATION_DAILY_CAP` (default 60) and `INQUIRY_NOTIFICATION_DAILY_CAP` (default 200). Enforced on first send, cron retry and manual "Retry". Skipped rows show the reason in CRM -> lead -> Notifications. |
+
+Infrastructure requirements:
+- **Vercel:** no extra variables. Confirm in your project's Vercel docs/dashboard that `x-vercel-forwarded-for` is delivered (it is documented for Vercel deployments). Consider also enabling Vercel's WAF rate limiting on `/api/inquiry` as an outer layer.
+- **Self-hosted:** put the app behind a reverse proxy that APPENDS the connecting address to `X-Forwarded-For`, and set `TRUST_PROXY_HOPS` to the number of proxies you control. Do not expose the Node server directly.
+- **Email provider limits:** keep the two daily caps at or below your Resend plan's daily quota.
+- The remaining gap is a determined botnet with many real IPs and many real mailboxes; add Cloudflare Turnstile on the form if abuse appears.

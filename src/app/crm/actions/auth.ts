@@ -8,6 +8,7 @@ import { assertUser } from "@/lib/server/auth/dal";
 import { DUMMY_HASH, hashPassword, passwordProblem, verifyPassword } from "@/lib/server/auth/password";
 import { createSession, destroySession, revokeUserSessions } from "@/lib/server/auth/session";
 import { db, isDatabaseConfigured } from "@/lib/server/db";
+import { trustedClientIp } from "@/lib/server/client-ip";
 import { rateLimit } from "@/lib/server/rate-limit";
 
 export type FormState = { ok: boolean; error?: string; message?: string; fieldErrors?: Record<string, string> } | null;
@@ -25,7 +26,7 @@ export async function login(_prev: FormState, form: FormData): Promise<FormState
   const email = parsed.data.email.trim().toLowerCase();
 
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+  const ip = trustedClientIp(h);
   const ipCheck = rateLimit(`login-ip:${ip}`, 20, 15 * 60_000);
   const emailCheck = rateLimit(`login-email:${email}`, 10, 15 * 60_000);
   if (!ipCheck.allowed || !emailCheck.allowed) return { ok: false, error: "Too many sign-in attempts. Please wait a few minutes and try again." };

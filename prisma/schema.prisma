@@ -379,3 +379,10 @@ model AuditLog {
   @@index([createdAt])
   @@index([entityType, entityId])
 }
+
+/// Fixed-window counters for the shared rate limiter (src/lib/server/rate-limit.ts). Rows are tiny and pruned after 2 days.
+model RateLimit {
+  key         String   @id
+  windowStart DateTime
+  count       Int
+}

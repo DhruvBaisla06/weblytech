@@ -28,7 +28,7 @@ preloadStudioAssets();
 function forcedQuality(): SceneQuality | null {
   if (process.env.NODE_ENV === "production" || typeof window === "undefined") return null;
   const q = new URLSearchParams(window.location.search).get("quality");
-  return q === "high" || q === "balanced" ? q : null;
+  return q === "high" || q === "balanced" || q === "lite" ? q : null;
 }
 
 function initialQuality(): SceneQuality {
@@ -116,7 +116,7 @@ export default function StudioCanvas({ reducedMotion, onEnter, onReady, onContex
         <Canvas
           frameloop={onScreen ? "demand" : "never"}
           shadows="percentage"
-          dpr={quality === "high" ? [1, 1.75] : [1, 1.25]}
+          dpr={quality === "high" ? [1, 1.75] : quality === "balanced" ? [1, 1.25] : 0.65}
           camera={{ fov: CAMERA.fov, near: 0.1, far: 80, position: CAMERA.overview.position }}
           gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}
           onCreated={({ gl, scene, camera }) => {
@@ -124,7 +124,7 @@ export default function StudioCanvas({ reducedMotion, onEnter, onReady, onContex
             if (process.env.NODE_ENV !== "production") (window as unknown as { __studio?: unknown }).__studio = { gl, scene, camera };
             gl.toneMapping = THREE.ACESFilmicToneMapping;
             gl.toneMappingExposure = 1.05; // fixed: focus changes never shift global exposure
-            if (isSoftwareRenderer(gl) && !forcedQuality()) setQuality("balanced");
+            if (isSoftwareRenderer(gl) && !forcedQuality()) setQuality("lite");
             gl.domElement.addEventListener("webglcontextlost", (e) => {
               e.preventDefault();
               onContextLost();
@@ -145,7 +145,7 @@ export default function StudioCanvas({ reducedMotion, onEnter, onReady, onContex
           <MotionDirector />
           <StudioCamera />
           <DepartmentInteraction onEnter={onEnter} />
-          <RenderScheduler onSlow={() => !forcedQuality() && setQuality("balanced")} />
+          <RenderScheduler quality={quality} onSlow={() => !forcedQuality() && setQuality((q) => (q === "high" ? "balanced" : "lite"))} />
           <StudioGrounding />
         </Canvas>
       </SceneSettingsContext.Provider>

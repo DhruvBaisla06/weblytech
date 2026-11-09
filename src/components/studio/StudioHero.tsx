@@ -168,7 +168,9 @@ export function StudioHero() {
               initial={false}
               animate={{ opacity: copyVisible && !focused ? 1 : 0, y: copyVisible ? 0 : 16 }}
               transition={{ duration: reducedMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className={`max-w-3xl ${copyVisible && !focused ? "pointer-events-auto" : ""}`}
+              // With the 3D canvas behind it the copy must not capture pointers (it would block the department hit zones);
+              // only the buttons below do. Without a canvas (lite mode) the whole block is interactive as before.
+              className={`max-w-3xl ${copyVisible && !focused && mode !== "full" ? "pointer-events-auto" : ""}`}
               aria-hidden={focused ? true : undefined}
             >
               <p className="eyebrow text-electric-300">Webly Tech · Digital Studio</p>
@@ -179,7 +181,7 @@ export function StudioHero() {
               <p className="mt-5 max-w-xl text-base text-cream-100/75 sm:text-lg">
                 Digital products. Content that connects. Growth that converts.
               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className={`mt-7 flex w-fit flex-wrap gap-3 ${copyVisible && !focused ? "pointer-events-auto" : ""}`}>
                 <Button variant="secondary" onClick={explore} tabIndex={focused ? -1 : 0}>
                   Explore the studio
                 </Button>

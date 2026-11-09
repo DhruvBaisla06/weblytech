@@ -14,6 +14,8 @@ vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/ser
 let pg: Awaited<ReturnType<typeof startTestDatabase>>;
 
 beforeAll(async () => {
+  // No real DNS in unit tests (the MX gate is exercised separately with a stub).
+  process.env.INQUIRY_EMAIL_MX_CHECK = "false";
   pg = await startTestDatabase();
   process.env.DATABASE_URL = pg.url;
 }, 60_000);
@@ -123,15 +125,15 @@ describe("email outbox", () => {
       }),
     );
     const { db, storeInquiry, processEmailLog } = await modules();
-    const r = await storeInquiry(inquiry({ email: "sent@cafe.example", name: "Asha Verma" }), attr("sub-sent-00000000000001"));
+    const r = await storeInquiry(inquiry({ email: "sent@brand-cafe.com", name: "Asha Verma" }), attr("sub-sent-00000000000001"));
     expect(r.emailLogIds).toHaveLength(2);
     for (const id of r.emailLogIds) expect(await processEmailLog(id)).toBe("SENT");
     const logs = await db.emailLog.findMany({ where: { leadId: r.leadId }, orderBy: { kind: "asc" } });
     expect(logs.every((l) => l.status === "SENT" && l.providerId?.startsWith("msg_"))).toBe(true);
     const team = sent.find((m) => m.to.includes("team@test.example"))!;
-    expect(team.reply_to).toBe("sent@cafe.example");
+    expect(team.reply_to).toBe("sent@brand-cafe.com");
     expect(team.text).toContain("Source page: /services/content-studio");
-    const prospect = sent.find((m) => m.to.includes("sent@cafe.example"))!;
+    const prospect = sent.find((m) => m.to.includes("sent@brand-cafe.com"))!;
     expect(prospect.subject).toContain(r.reference);
     expect(prospect.text).toContain("Hi Asha");
     // Processing again never sends twice.

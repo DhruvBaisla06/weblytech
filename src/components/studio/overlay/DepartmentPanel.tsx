@@ -12,9 +12,13 @@ import { studio } from "../studio-store";
 export function DepartmentPanel({ focused }: { focused: DepartmentId | null }) {
   const { reducedMotion } = usePreferences();
   const d = focused ? departmentById(focused) : null;
+  // Growth Lab fills the right of the frame, so its panel docks on the left; otherwise the panel would sit on top of
+  // the very zone you are pointing at and swallow clicks meant for the scene.
+  const left = focused === "growth";
+  const dx = left ? -24 : 24;
 
   return (
-    <div className="pointer-events-none absolute inset-x-4 bottom-32 flex justify-end sm:inset-x-8 sm:bottom-36 lg:inset-x-14 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2">
+    <div className={`pointer-events-none absolute inset-x-4 bottom-32 flex ${left ? "justify-start" : "justify-end"} sm:inset-x-8 sm:bottom-36 lg:inset-x-14 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2`}>
       <AnimatePresence mode="wait">
         {d && (
           <motion.section
@@ -22,9 +26,9 @@ export function DepartmentPanel({ focused }: { focused: DepartmentId | null }) {
             aria-live="polite"
             aria-label={`${d.name} department`}
             className="pointer-events-auto w-full max-w-sm rounded-card border border-white/10 bg-navy-900/70 p-6 shadow-2xl backdrop-blur-xl sm:p-7"
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, x: 24, filter: "blur(6px)" }}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, x: dx, filter: "blur(6px)" }}
             animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, x: 12, filter: "blur(4px)" }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, x: dx / 2, filter: "blur(4px)" }}
             transition={{ duration: 0.5, delay: reducedMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
             onMouseEnter={() => studio.cancelPending()}
           >

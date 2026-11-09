@@ -2,7 +2,8 @@
 
 import { createContext, useContext } from "react";
 
-export type SceneQuality = "high" | "balanced";
+/** high: full effects. balanced: no shadows/reflections/decor. lite: also lower pixel ratio and no fill point lights (integrated GPUs). */
+export type SceneQuality = "high" | "balanced" | "lite";
 
 export type SceneSettings = {
   reducedMotion: boolean;

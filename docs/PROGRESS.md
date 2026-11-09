@@ -1,0 +1,153 @@
+# Progress log
+
+Last updated: 2026-10-28
+
+## Completed and verified
+
+Verified with `npm run typecheck`, `npm run lint` (0 problems), `npm run build`, and headless-browser QA at
+1440×900 and 390×844 (no console errors, no horizontal overflow on any route).
+
+**Foundation**
+- Next.js 16 / React 19 / TS strict / Tailwind v4 project, design tokens, Inter + Playfair Display.
+- Global header (active states, mobile menu with Escape + focus return), footer, skip link, 404 page.
+- Visitor preferences: sound (off by default, persistent mute) and reduced motion (OS setting + in-site toggle).
+- Configurable analytics (`lib/analytics.ts`) and CRM webhook (`api/inquiry`) integration points.
+
+**Homepage 3D studio**
+- One coherent studio with three physically distinct departments, glass partitions, signage, practical lights,
+  shadows, local environment reflections, reflective concrete floor, procedural screen content.
+- Opening sequence: identity reveal → lights power on department by department → camera glide → headline + CTAs.
+  Skippable (button + Escape), never blocks the header, plays once per page load, skipped under reduced motion.
+- Pointer interaction: hover focuses a department (debounced), lights focus/dim, camera moves on an eased arc,
+  the physical cinema camera rig pans to follow, viewfinder autofocus + lock + shutter + optional sound,
+  panel with services and ENTER DEPARTMENT. Click enters the route. Switching departments never resets the scene.
+- Keyboard: department switcher (Tab / arrows / Enter / Esc). Touch: tap to focus, second tap enters.
+- Performance: code-split client-only canvas, render paused off-screen / hidden tab, adaptive quality
+  (PerformanceMonitor drops reflections, shadows and DPR), shared materials, shared throttled screen textures.
+- Lite studio for phones and no-WebGL browsers (also used if the scene errors or loses its context).
+
+**Service pages** (each with its own visual identity and demos)
+- Digital Engineering (blueprint/terminal): wireframe → design → build assembly, typing code editor with a
+  working live preview, mobile app with real navigation, clickable architecture diagram with request packets.
+- Content Studio (warm editorial, light page): lighting + colour temperature + camera move set, editing timeline
+  with play/pause/scrub (pointer and keyboard), format reframing, filterable content calendar.
+- Growth Lab (data terminal): simulated ad variant test, traffic-flow simulation with channel toggles,
+  analytics dashboard with date ranges, funnel calculator, CRM-style lead pipeline. All labelled illustrative.
+- Each page: description, deliverables, process, related (placeholder) projects, CTA with department preselected.
+
+**Work, About, Contact**
+- Filterable portfolio, six placeholder case studies (statically generated), clearly labelled as templates.
+- About page with principles and engagement models (no invented team, numbers or clients).
+- Four-step configurator (services → project → contact → review) with per-step validation, focus management,
+  honeypot, shared client/server schema; `/api/inquiry` forwards to `INQUIRY_WEBHOOK_URL` or reports demo mode.
+
+**Design system pass (Phase 1 brief)**
+- Tokens for fluid type scale, radii (control/card/panel) and "practical light" elevation; editorial heading roles.
+- `Container`, `Section`, `PageHeader` layout components; inner pages, CTA band and footer moved onto them.
+- Buttons rebuilt as crisp controls with sizes and a lit primary state; pill shapes and stacked rounded cards removed
+  in favour of ruled panels.
+- Header: all six routes in the desktop nav with a light-bar active state, aligned to the content grid; mobile menu
+  is now modal (focus in, Tab contained, background inert, Escape restores focus) with a full-width CTA.
+- Loading (`app/loading.tsx`), error (`app/error.tsx`, `app/global-error.tsx`) and richer not-found states.
+- Focus ring moved into `@layer base` so component utilities can override it; configurator no longer
+  steals focus on first load under Strict Mode.
+
+**3D studio architecture pass (Phase 2 brief)**
+- Scene split into StudioEnvironment, EngineeringSet, ContentStudioSet, GrowthLabSet, StudioCamera,
+  LightingController, IntroSequence, DepartmentInteraction, RenderScheduler, plus DOM LoadingScreen and StudioFallback.
+- One config (`studio-config.ts`) for room, camera poses, hit zones, floor footprints and per-department lighting.
+- Immediate hover highlight (floor footprint outline) separate from debounced focus.
+- On-demand rendering: renders only while animating or within 10 s of input; verified 0 frames/s at rest and
+  instant wake on pointer move. Built-in perf monitor steps down to the balanced tier.
+- GLB swap path: 13 named asset slots with procedural fallback, Meshopt decoding, documented in `docs/STUDIO-ASSETS.md`.
+- Loading screen with a "use the lightweight studio" escape after 12 s.
+- Verified in browser: all departments visible; hover, click, keyboard and touch selection; correct panel titles,
+  CTA hrefs and routes for all three; no-WebGL fallback (Chromium with WebGL disabled); no console errors.
+
+**Cinematic motion and sound pass (Phase 3 brief)**
+- GSAP owns camera and lighting through named timelines (`playIntro`, `focusDepartment`, `returnToOverview`);
+  per-frame code only applies values; Framer Motion owns HTML. One owner per property.
+- Intro: dark responsive screen → wordmark → practicals strike with a short flicker, department by department →
+  camera glide → headline and CTAs. Skippable; once per page load; short version for returning session visitors.
+- Focus: camera arc to the department, key level up, others and house lights down, rim light on arrival;
+  AF hunts while moving and locks on arrival with shutter blink and flash. Retargets mid-move without resets.
+- Ambient life: code monitors switch files, website preview changes pages, dashboard rotates views, camera rig
+  sweeps slowly, slider creeps, network-rack and tally LEDs, LIVE light, data pulses from funnel to video wall.
+- Sound controller (synthesized): ambience, AF confirm, shutter, keyboard bursts, edit scrub, lead chime.
+  Muted by default, gesture-unlocked, cooldowns + voice limits, suspends in hidden tabs, stops off the studio.
+- Verified: repeated hovering and 13 rapid focus changes (1 lock, 1 focus sound, 1 shutter), touch selection,
+  navigation away/back x3 (no replay, no stuck timelines, ambience stops off-studio, scene rests at 0 fps),
+  sound toggle spam, reduced motion (no intro, ~0.2 s lock, no shutter), no console errors.
+
+**Immersive service pages (Phase 4 brief)**
+- Each page has a unique hero environment: Engineering (blueprint + live CI terminal streaming build/test/deploy),
+  Content Studio (illustrated lit set), Growth Lab (signal/data terminal). No page reuses the homepage 3D scene.
+- Engineering adds: build terminal, interactive concept project previews (store, dashboard, booking; desktop/mobile
+  viewport), e-commerce and product engineering offerings, technology stack, deliverables, FAQs.
+- Content Studio adds: set plan with softboxes, light beams and a dollying camera synced to the monitor; creator vs
+  product shoot; live graphic design template studio; strategy and reels offerings; platform coverage; deliverables; FAQs.
+- Growth Lab adds: search/feed/video ad mock-ups (interface-inspired, no logos, labelled), landing-page lab
+  (attention, scroll depth, message match, form experiment), audience segmentation with exclusions, reporting model,
+  tracking/landing-page/retargeting offerings, deliverables, FAQs. Demos ordered as a campaign journey.
+- Named CTAs (Build your product / Create with us / Grow your business) open the contact form with the department preselected.
+- Verified on the production build: direct load and refresh return 200 on all three routes; one h1 and no skipped
+  heading levels; no broken internal links; FAQ structured data; every demo interaction; no mobile overflow; no console errors.
+
+**Conversion layer (Phase 5 brief)**
+- Portfolio: four categories (websites & apps, branding & creative, social & video, paid & lead gen), URL-backed
+  filter (`/work?category=`), featured card, 7 editable placeholders. Case-study template: overview, challenge,
+  strategy, services, media (renders only `approved` assets, otherwise labelled pending frames), implementation,
+  results (render only with `verifiedBy` + `period`). Placeholder case studies are `noindex`.
+- Configurator: services (multi) → business type → goal → budget → timeline → details → contact → review with a
+  generated summary and per-answer Edit. Answers preserved across steps; nothing persisted to storage.
+- Contact page privacy disclosure and `/privacy` notice (draft for legal review).
+- Backend: `/api/inquiry` with size, same-origin, per-IP/per-email rate limits, honeypot, time trap and server
+  validation; delivery to Resend email and/or HMAC-signed webhook; success only when a channel accepts; reference IDs.
+- Analytics: consent banner (default required, GPC respected, events dropped before consent), PII stripping,
+  events for department selection, service page views, project views, configurator steps/completion, inquiry outcome.
+- Verified against production builds with a mock CRM: validation on every step, answer preservation, success with
+  reference and valid signature, failure (no false success, retry kept), demo mode, every abuse gate (403/413/400/422/429),
+  consent allow/decline/reopen with no PII in events, portfolio filter + refresh, case-study sections.
+
+**Polish and production audit (Phases 6 and 7)**
+- Audit of all routes (hydration, console, CLS, focus, a11y basics, viewport matrix). Fixed: case-study hydration error,
+  route-level loading fallback causing CLS, homepage switcher shift, phone-landscape 3D, 404 title, sign/timecode overlap.
+- 3D: one-time contact shadows on both tiers; bloom trialled and rejected; failed GLB URLs cached; dev-only `?quality=` override.
+- SEO: metadataBase, canonical, OG/Twitter, per-service share images, sitemap, robots (previews blocked), brand icon.
+- Security: CSP and security headers, `poweredByHeader: false`, 0 npm vulnerabilities, Node 22.12+.
+- Tests: vitest suite (32 tests). Docs: `DEPLOYMENT.md`, `PRODUCTION-READINESS.md`.
+
+**Production readiness remediation (2026-10-29)**
+- Local git repository with an initial commit; no remote, nothing pushed.
+- Site URL validation and indexing rules (`tests/seo.test.ts`); domain setup guide in `docs/DEPLOYMENT.md`.
+- Inquiry configuration checks (variable names only in logs) and `npm run inquiry:test` for live verification.
+- Portfolio integrity tests, `clientApproval` field and `docs/PORTFOLIO-CHECKLIST.md`.
+- Privacy notice rewritten from measured behaviour, with "to be confirmed" flags; `docs/PRIVACY-DATA-INVENTORY.md`.
+- Five new GLB swap slots and `docs/STUDIO-ASSET-INVENTORY.md`. Tests: 49 across 5 files.
+
+**Master build: portfolio PDF, database, CRM (2026-10-29)**
+- Read "Webly Tech Portfolio.pdf"; inventory in `docs/PORTFOLIO_INVENTORY.md`; docs PROJECT_PLAN, DESIGN_SYSTEM, ENVIRONMENT_SETUP.
+- Portfolio rebuilt from the 19 PDF brands; work types; new categories; typographic covers; Instagram links; DB-backed with PDF fallback.
+- PostgreSQL/Prisma schema + migration + seed; local PGlite dev DB; CRM with auth, roles, pipeline, follow-ups, proposals,
+  portfolio CMS, settings, users, audit, CSV; inquiry storage + email outbox; cron routes; S3-compatible uploads.
+- Public routes moved to `app/(site)`; footer shows PDF contact details; privacy notice updated for the CRM.
+- Fixed during verification: React form reset wiping CRM inputs on failed submits; follow-ups due today shown as overdue;
+  mobile overflow on project pages; cover rule crossing the brand name.
+- Tests: 70 across 7 files.
+
+## Remaining work
+
+1. Production database + first admin; Resend domain + live delivery test; domain + `NEXT_PUBLIC_SITE_URL` (see PRODUCTION-READINESS).
+2. Resolve PDF inconsistencies; import original media with approvals via CRM → Portfolio.
+3. Fill in `site.legal`; legal review of the privacy notice.
+4. GLB models for the studio (`docs/STUDIO-ASSET-INVENTORY.md`).
+5. Optional: drag-and-drop on the pipeline board; per-user notification preferences; Playwright smoke tests in CI;
+   shared-store rate limiting; Turnstile only if spam appears.
+
+## Known limitations
+
+- 3D models are procedural (no Blender in this environment and no licensed GLB assets were provided). The scene
+  reads as a realistic studio but not photoreal at close range.
+- Headless QA ran WebGL through software rendering; real-GPU frame rate on low-end laptops is not yet measured.
+- Traffic-flow demo static frame does not redraw on channel toggle when reduced motion is on.
+- The inquiry webhook has a 10 s timeout and no retry queue; failures are reported to the visitor.

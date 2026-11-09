@@ -1,0 +1,279 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Webly Tech design tokens
+   Brand: deep navy, electric blue, white, restrained cream.
+   ------------------------------------------------------------------ */
+@theme {
+  --color-navy-950: #060a15;
+  --color-navy-900: #0a0f1e;
+  --color-navy-850: #0e1426;
+  --color-navy-800: #121a30;
+  --color-navy-700: #1b2541;
+  --color-navy-600: #2a3658;
+  --color-navy-400: #5d6a8c;
+  --color-navy-300: #8b96b3;
+
+  --color-electric-300: #93b4fb;
+  --color-electric-400: #5b8cf6;
+  --color-electric-500: #2563eb;
+  --color-electric-600: #1d4fd0;
+  --color-electric-700: #1a3fa3;
+
+  --color-cream-50: #fbf8f2;
+  --color-cream-100: #f4efe4;
+  --color-cream-200: #e9e0cd;
+  --color-cream-300: #d8cbb0;
+
+  /* Signal colours used sparingly inside demos only */
+  --color-signal-amber: #f5b544;
+  --color-signal-red: #ef4444;
+  --color-signal-green: #34d399;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-shutter: cubic-bezier(0.7, 0, 0.3, 1);
+
+  /* ---- Type scale (fluid). Use with font-display for editorial headings. ---- */
+  --text-display-xl: clamp(2.75rem, 1.55rem + 4.8vw, 5.75rem);
+  --text-display-xl--line-height: 0.98;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-display: clamp(2.25rem, 1.5rem + 3vw, 4.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.015em;
+  --text-headline: clamp(1.875rem, 1.4rem + 1.9vw, 3rem);
+  --text-headline--line-height: 1.08;
+  --text-headline--letter-spacing: -0.01em;
+  --text-title: clamp(1.25rem, 1.12rem + 0.55vw, 1.625rem);
+  --text-title--line-height: 1.25;
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lead--line-height: 1.6;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+
+  /* ---- Radius: architectural, not bubbly ---- */
+  --radius-control: 3px;
+  --radius-card: 6px;
+  --radius-panel: 10px;
+
+  /* ---- Elevation: light, not drop shadows ---- */
+  --shadow-practical: 0 0 0 1px rgb(91 140 246 / 0.35), 0 12px 40px -14px rgb(37 99 235 / 0.75);
+  --shadow-panel: 0 30px 80px -40px rgb(0 0 0 / 0.8);
+}
+
+:root {
+  color-scheme: dark;
+  --header-h: 4.25rem;
+}
+
+html {
+  background: var(--color-navy-900);
+  scroll-behavior: smooth;
+}
+
+html[data-motion="reduced"] {
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--color-navy-900);
+  color: var(--color-cream-50);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-electric-500);
+  color: #fff;
+}
+
+/* Visible, consistent keyboard focus everywhere. In the base layer so
+   utilities (e.g. outline-none on programmatically focused headings) can override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-electric-400);
+    outline-offset: 3px;
+  }
+}
+
+/* Reduced motion: OS setting or the in-site toggle */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@layer components {
+  .container-studio {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-studio {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .container-studio {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* Editorial heading roles. Size/leading come from the type scale tokens. */
+  .heading-display-xl {
+    font-family: var(--font-display);
+    font-size: var(--text-display-xl);
+    line-height: var(--text-display-xl--line-height);
+    letter-spacing: var(--text-display-xl--letter-spacing);
+    color: #fff;
+    text-wrap: balance;
+  }
+  .heading-display {
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
+    text-wrap: balance;
+  }
+  .heading-headline {
+    font-family: var(--font-display);
+    font-size: var(--text-headline);
+    line-height: var(--text-headline--line-height);
+    letter-spacing: var(--text-headline--letter-spacing);
+    text-wrap: balance;
+  }
+  .text-lead-copy {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    text-wrap: pretty;
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .hairline {
+    border-color: color-mix(in oklab, var(--color-cream-50) 12%, transparent);
+  }
+
+  /* Subtle film grain used on hero surfaces */
+  .grain {
+    position: relative;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  .blueprint-grid {
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--color-electric-400) 14%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--color-electric-400) 14%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.animate-blink {
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+
+@keyframes standby {
+  0% {
+    translate: -100% 0;
+  }
+  100% {
+    translate: 300% 0;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes rec-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.animate-rec {
+  animation: rec-pulse 1.6s ease-in-out infinite;
+}
+
+/* ---- Scroll reveal (components/motion/Reveal.tsx). Transform/opacity only: no layout shift. ---- */
+[data-reveal-state="pending"] [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+[data-reveal-state="in"] [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.9s var(--ease-cinematic),
+    transform 0.9s var(--ease-cinematic);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+/* ---- Small UI entrances that do not need a motion library ---- */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

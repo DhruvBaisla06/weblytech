@@ -1,0 +1,381 @@
+// Webly Tech: website leads, internal CRM and portfolio CMS.
+// Connection settings live in prisma.config.ts (DATABASE_URL). Setup: docs/ENVIRONMENT_SETUP.md.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────────────────────────────────────── staff & auth
+
+enum Role {
+  ADMIN // everything, including users, settings, exports and deletions
+  MEMBER // leads, tasks, proposals and portfolio editing
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique // stored lower-case
+  name           String
+  /// scrypt hash: "scrypt$N$r$p$salt$hash". Never plaintext.
+  passwordHash   String
+  role           Role      @default(MEMBER)
+  active         Boolean   @default(true)
+  failedLogins   Int       @default(0)
+  lockedUntil    DateTime?
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  sessions       Session[]
+  assignedLeads  Lead[]          @relation("LeadAssignee")
+  activities     LeadActivity[]
+  assignedTasks  FollowUpTask[]  @relation("TaskAssignee")
+  createdTasks   FollowUpTask[]  @relation("TaskCreator")
+  proposals      Proposal[]
+  auditLogs      AuditLog[]
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  /// SHA-256 of the random cookie token; the raw token is never stored.
+  tokenHash  String   @unique
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  userAgent  String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ───────────────────────────────────────────────────────────── leads
+
+enum LeadStage {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL_SENT
+  WON
+  LOST
+}
+
+model Lead {
+  id              String    @id @default(cuid())
+  /// Human-friendly reference shown to the visitor, e.g. WT-M4X2K1-9F3A
+  reference       String    @unique
+  name            String
+  email           String
+  emailNormalized String
+  phone           String?
+  company         String?
+  departments     String[]
+  services        String[]
+  businessType    String?
+  goal            String?
+  budget          String?
+  timeline        String?
+  description     String
+  existingUrl     String?
+  contactMethod   String?
+  summary         String?
+  consentAt       DateTime
+
+  // attribution
+  sourcePath      String?
+  referrer        String?
+  utmSource       String?
+  utmMedium       String?
+  utmCampaign     String?
+  utmTerm         String?
+  utmContent      String?
+
+  stage           LeadStage @default(NEW)
+  lostReason      String?
+  assignedToId    String?
+  assignedTo      User?     @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  nextFollowUpAt  DateTime?
+  submissionCount Int       @default(1)
+  lastSubmittedAt DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  submissions     InquirySubmission[]
+  activities      LeadActivity[]
+  tasks           FollowUpTask[]
+  proposals       Proposal[]
+  emailLogs       EmailLog[]
+
+  @@index([stage, createdAt])
+  @@index([emailNormalized])
+  @@index([assignedToId])
+  @@index([nextFollowUpAt])
+  @@index([createdAt])
+}
+
+/// Every accepted form submission, including repeats merged into an existing lead.
+model InquirySubmission {
+  id             String   @id @default(cuid())
+  /// Generated once per form session on the client; a retried request never creates a second record.
+  idempotencyKey String   @unique
+  leadId         String
+  lead           Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  /// The validated submission as received (no honeypot or timing fields).
+  payload        Json
+  sourcePath     String?
+  createdAt      DateTime @default(now())
+
+  @@index([leadId])
+}
+
+enum ActivityType {
+  SUBMISSION
+  NOTE
+  CALL
+  EMAIL
+  MEETING
+  STAGE_CHANGE
+  ASSIGNMENT
+  FOLLOW_UP
+  PROPOSAL
+  DELIVERY
+  SYSTEM
+}
+
+model LeadActivity {
+  id        String       @id @default(cuid())
+  leadId    String
+  lead      Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type      ActivityType
+  body      String
+  meta      Json?
+  actorId   String?
+  actor     User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt DateTime     @default(now())
+
+  @@index([leadId, createdAt])
+}
+
+model FollowUpTask {
+  id           String    @id @default(cuid())
+  leadId       String?
+  lead         Lead?     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  title        String
+  notes        String?
+  dueAt        DateTime
+  completedAt  DateTime?
+  assignedToId String?
+  assignedTo   User?     @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById  String?
+  createdBy    User?     @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([completedAt, dueAt])
+  @@index([leadId])
+  @@index([assignedToId])
+}
+
+enum ProposalStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+}
+
+model Proposal {
+  id          String         @id @default(cuid())
+  leadId      String
+  lead        Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  title       String
+  status      ProposalStatus @default(DRAFT)
+  /// Proposed value in minor units (paise for INR). Internal tracking only, no payments.
+  valueMinor  Int?
+  currency    String         @default("INR")
+  sentAt      DateTime?
+  decidedAt   DateTime?
+  notes       String?
+  createdById String?
+  createdBy   User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([status])
+  @@index([leadId])
+}
+
+// ───────────────────────────────────────────────────────────── outbound delivery
+
+enum DeliveryChannel {
+  EMAIL
+  WEBHOOK
+}
+
+enum EmailKind {
+  AGENCY_NOTIFICATION
+  PROSPECT_CONFIRMATION
+  FOLLOW_UP_DIGEST
+  PROPOSAL_STATUS
+  CRM_WEBHOOK
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED // will be retried until attempts reach the limit
+  GAVE_UP
+  SKIPPED // channel not configured
+}
+
+/// One row per outbound message. Bodies are re-rendered from the lead on retry, so none are stored.
+model EmailLog {
+  id            String          @id @default(cuid())
+  channel       DeliveryChannel @default(EMAIL)
+  kind          EmailKind
+  status        EmailStatus     @default(PENDING)
+  leadId        String?
+  lead          Lead?           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  proposalId    String?
+  /// Recipient(s); for the agency notification this is the configured inbox.
+  toAddress     String
+  subject       String
+  attempts      Int             @default(0)
+  lastError     String?
+  providerId    String?
+  nextAttemptAt DateTime?
+  sentAt        DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([leadId])
+}
+
+// ───────────────────────────────────────────────────────────── portfolio CMS
+
+enum WorkType {
+  CLIENT // delivered for a client
+  CONCEPT // speculative, practice or proposal work, never delivered
+  CAPABILITY // demonstrates a direction or technique
+}
+
+model PortfolioProject {
+  id               String           @id @default(cuid())
+  slug             String           @unique
+  title            String
+  /// Brand/client name. Shown publicly only for CLIENT work.
+  brand            String?
+  handle           String?
+  industry         String?
+  workType         WorkType         @default(CLIENT)
+  categories       String[]
+  departments      String[]
+  summary          String
+  scope            String[]
+  overview         String?
+  approach         String?
+  websiteUrl       String?
+  instagramUrl     String?
+  year             String?
+  tint             String           @default("#2563eb")
+  featured         Boolean          @default(false)
+  published        Boolean          @default(false)
+  sortOrder        Int              @default(0)
+  /// Where the record came from, e.g. "Webly Tech Portfolio.pdf, page 7".
+  source           String?
+  /// Anything still to confirm before relying on this record.
+  verificationNote String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  media            PortfolioMedia[]
+  results          PortfolioResult[]
+
+  @@index([published, sortOrder])
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+}
+
+model PortfolioMedia {
+  id         String           @id @default(cuid())
+  projectId  String
+  project    PortfolioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  kind       MediaKind
+  url        String
+  posterUrl  String?
+  alt        String
+  caption    String?
+  /// Only approved media renders publicly.
+  approved   Boolean          @default(false)
+  storageKey String?
+  sortOrder  Int              @default(0)
+  createdAt  DateTime         @default(now())
+
+  @@index([projectId, sortOrder])
+}
+
+/// Renders only when verifiedBy and period are present.
+model PortfolioResult {
+  id         String           @id @default(cuid())
+  projectId  String
+  project    PortfolioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  metric     String
+  value      String
+  context    String
+  verifiedBy String
+  period     String
+  sortOrder  Int              @default(0)
+
+  @@index([projectId])
+}
+
+// ───────────────────────────────────────────────────────────── configuration
+
+model Service {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  department  String
+  name        String
+  description String?
+  sortOrder   Int     @default(0)
+  active      Boolean @default(true)
+}
+
+/// Singleton row (id = "site"). Environment variables override these values.
+model SiteSettings {
+  id                       String   @id @default("site")
+  contactEmail             String?
+  phones                   String[]
+  websiteUrl               String?
+  instagramUrl             String?
+  address                  String?
+  /// Inboxes that receive new-inquiry notifications.
+  notificationEmails       String[]
+  sendProspectConfirmation Boolean  @default(true)
+  updatedAt                DateTime @updatedAt
+  updatedById              String?
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  meta       Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}

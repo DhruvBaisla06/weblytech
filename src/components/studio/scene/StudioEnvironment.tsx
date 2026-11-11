@@ -83,7 +83,9 @@ function Sign({ dept, label, index, x }: { dept: DepartmentId; label: string; in
   });
 
   return (
-    <mesh position={[x - 1.6, 3.95, ROOM.back + 0.06]}>
+    // y = 4.75 keeps the sign's lower edge above the top of the Content Studio cyclorama (4.3 m, 1.1 m in front of the
+    // back wall) as seen from the overview camera. At 3.95 the cyclorama hid the right-hand part of the Content label.
+    <mesh position={[x - 1.6, 4.75, ROOM.back + 0.06]}>
       <planeGeometry args={[4.8, 0.6]} />
       <meshBasicMaterial ref={mat} map={texture} transparent toneMapped={false} />
     </mesh>

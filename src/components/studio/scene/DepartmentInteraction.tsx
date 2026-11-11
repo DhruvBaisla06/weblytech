@@ -57,6 +57,11 @@ export function DepartmentInteraction({ onEnter }: { onEnter: (id: DepartmentId)
               document.body.style.cursor = "pointer";
               studio.hoverEnter(d.id);
             }}
+            onPointerMove={(e) => {
+              if (pointerTypeOf(e) === "touch") return;
+              const n = e.nativeEvent as PointerEvent;
+              studio.hoverMove(d.id, n.clientX, n.clientY, n.timeStamp);
+            }}
             onPointerOut={(e) => {
               if (pointerTypeOf(e) === "touch") return;
               document.body.style.cursor = "";

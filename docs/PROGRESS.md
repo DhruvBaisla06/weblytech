@@ -162,7 +162,13 @@ Verified with `npm run typecheck`, `npm run lint` (0 problems), `npm run build`,
 **Work page horizontal storytelling (2026-11-12, local only; not pushed or deployed)**
 - B1/B2 (commit a900030): pure progress maths (`src/lib/story/progress.ts`) and the generic `HorizontalStory` engine (pinned, native scroll-snap and stacked presentations).
 - B3: five-scene introduction on `/work` above the unchanged archive (`components/work/WorkStory.tsx`, copy and counting rules in `content/work-story.ts`). Aggregate counts only, derived from the published records (held records excluded, client work counted separately from concept and capability work); no brand names, media or results. Process steps from portfolio PDF page 28. Browser suite: `tests/e2e/work-story.e2e.mjs`.
-- Not yet verified: Safari and Firefox (only Chromium was available). The temporary fixture route used to prove App Router integration was deleted and never committed.
+- The temporary fixture route used to prove App Router integration was deleted and never committed.
+
+**B4 verification and follow-up (2026-11-12)**
+- Isolated full browser run: 120 of 120 passed. Populated PostgreSQL (in-memory PGlite, seeded plus mixed work types, a draft and a held record): `/work` counts and archive matched expectations. Lighthouse and bundle comparison: no regression attributable to the story (engine alone about 4.4 KB gzip JS plus 1.3 KB CSS; page-load JS +2.2 KB gzip on mobile).
+- `npm run test:e2e` now runs each suite as its own process via `scripts/run-e2e.mjs`: 300 s per file, 600 s for `studio.e2e.mjs` (it needs 250 to 290 s by design, which sat on the old 300 s cap). node:test cannot raise a single file's cap from inside the file.
+- Cross-browser (Playwright Firefox 142.0.1 and WebKit 26.0, installed in the external cache, not the repo; WebKit is Playwright's build, not Safari itself): `/work` suite 12 of 12 in Firefox and in WebKit; story engine harness 67 of 67 in Firefox, 64 of 67 in WebKit (the 3 are Tab-order checks: WebKit's Tab skips links by default, confirmed on a page with no story; the same behaviour passes with programmatic focus). Chromium-only touch-swipe checks (6) were not run in Firefox or WebKit. WebKit needed a test-only workaround because the production CSP `upgrade-insecure-requests` makes it fetch plain-http loopback scripts over https; that does not affect HTTPS deployments. Firefox has no mobile-device emulation in Playwright, so its phone and tablet runs used touch and viewport only. No real Safari, iOS or macOS device was available.
+- Pre-existing issues recorded for separate work in `docs/FOLLOW_UP_TASKS.md`: filter count label contrast, header logo label mismatch, `/work` mobile LCP.
 
 ## Remaining work
 

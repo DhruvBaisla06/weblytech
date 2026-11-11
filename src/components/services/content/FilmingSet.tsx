@@ -28,7 +28,7 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
       role="switch"
       aria-checked={on}
       onClick={() => onChange(!on)}
-      className="flex w-full items-center justify-between rounded-control border border-navy-900/15 bg-white px-3 py-2.5 text-sm text-navy-900"
+      className="tap-min flex w-full items-center justify-between rounded-control border border-navy-900/15 bg-white px-3 py-2.5 text-sm text-navy-900"
     >
       {label}
       <span className={`relative h-5 w-9 rounded-full transition-colors ${on ? "bg-[#b07a3c]" : "bg-navy-900/20"}`}>
@@ -180,7 +180,7 @@ export function FilmingSet() {
                 type="button"
                 aria-pressed={subject === s}
                 onClick={() => setSubject(s)}
-                className={`rounded-control px-2 py-2 text-xs font-semibold capitalize ${subject === s ? "bg-navy-900 text-cream-50" : "border border-navy-900/15 bg-white text-navy-900"}`}
+                className={`tap-min rounded-control px-2 py-2 text-xs font-semibold capitalize ${subject === s ? "bg-navy-900 text-cream-50" : "border border-navy-900/15 bg-white text-navy-900"}`}
               >
                 {s}
               </button>
@@ -223,7 +223,7 @@ export function FilmingSet() {
                 type="button"
                 aria-pressed={shot === s}
                 onClick={() => setShot(s)}
-                className={`rounded-control px-1 py-2 text-[0.7rem] font-semibold ${shot === s ? "bg-navy-900 text-cream-50" : "border border-navy-900/15 bg-white text-navy-900"}`}
+                className={`tap-min rounded-control px-1 py-2 text-[0.7rem] font-semibold ${shot === s ? "bg-navy-900 text-cream-50" : "border border-navy-900/15 bg-white text-navy-900"}`}
               >
                 {s}
               </button>

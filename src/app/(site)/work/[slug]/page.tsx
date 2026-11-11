@@ -119,7 +119,7 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
               <dt className="text-cream-100/50">Teams</dt>
               <dd className="flex flex-col gap-1">
                 {project.disciplines.map((d) => (
-                  <Link key={d} href={departmentById(d).href} className="text-white hover:text-electric-300">
+                  <Link key={d} href={departmentById(d).href} className="tap-link text-white hover:text-electric-300">
                     {departmentById(d).name}
                   </Link>
                 ))}

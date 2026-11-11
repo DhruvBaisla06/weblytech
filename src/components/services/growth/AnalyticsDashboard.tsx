@@ -52,7 +52,7 @@ export function AnalyticsDashboard() {
               role="tab"
               aria-selected={range === r}
               onClick={() => setRange(r)}
-              className={`rounded-full px-3 py-1 ${range === r ? "bg-sky-300 text-navy-950" : "text-cream-100/60 hover:text-white"}`}
+              className={`tap-min rounded-full px-3 py-1 ${range === r ? "bg-sky-300 text-navy-950" : "text-cream-100/60 hover:text-white"}`}
             >
               {r}
             </button>

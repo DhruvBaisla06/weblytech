@@ -49,7 +49,7 @@ export function DesignStudio() {
                   setTemplate(x.id);
                   setSlide(0);
                 }}
-                className={`flex justify-between rounded-control border px-3 py-2.5 text-sm ${
+                className={`tap-min flex justify-between rounded-control border px-3 py-2.5 text-sm ${
                   template === x.id ? "border-navy-900 bg-navy-900 text-cream-50" : "border-navy-900/15 text-navy-900 hover:border-navy-900/40"
                 }`}
               >
@@ -68,7 +68,7 @@ export function DesignStudio() {
                 type="button"
                 aria-pressed={palette === id}
                 onClick={() => setPalette(id)}
-                className={`flex items-center gap-2 rounded-control border px-3 py-2 text-xs font-semibold ${
+                className={`tap-min flex items-center gap-2 rounded-control border px-3 py-2 text-xs font-semibold ${
                   palette === id ? "border-navy-900 text-navy-900" : "border-navy-900/15 text-navy-900/65"
                 }`}
               >

@@ -136,7 +136,7 @@ export function AdPlatformPreviews() {
               role="tab"
               aria-selected={placement === id}
               onClick={() => setPlacement(id)}
-              className={`rounded-control px-3 py-2 ${placement === id ? "bg-sky-300 text-navy-950" : "text-cream-100/60 hover:text-white"}`}
+              className={`tap-min rounded-control px-3 py-2 ${placement === id ? "bg-sky-300 text-navy-950" : "text-cream-100/60 hover:text-white"}`}
             >
               {label}
             </button>
@@ -158,7 +158,7 @@ export function AdPlatformPreviews() {
                   type="button"
                   aria-pressed={h === i}
                   onClick={() => setH(i)}
-                  className={`rounded-control border px-3 py-2 text-left text-sm ${h === i ? "border-sky-300 bg-sky-300/10 text-white" : "border-white/10 text-cream-100/70 hover:border-white/30"}`}
+                  className={`tap-min rounded-control border px-3 py-2 text-left text-sm ${h === i ? "border-sky-300 bg-sky-300/10 text-white" : "border-white/10 text-cream-100/70 hover:border-white/30"}`}
                 >
                   {x}
                 </button>
@@ -176,7 +176,7 @@ export function AdPlatformPreviews() {
                   type="button"
                   aria-pressed={d === i}
                   onClick={() => setD(i)}
-                  className={`rounded-control border px-3 py-2 text-left text-xs leading-snug ${d === i ? "border-sky-300 bg-sky-300/10 text-white" : "border-white/10 text-cream-100/70 hover:border-white/30"}`}
+                  className={`tap-min rounded-control border px-3 py-2 text-left text-xs leading-snug ${d === i ? "border-sky-300 bg-sky-300/10 text-white" : "border-white/10 text-cream-100/70 hover:border-white/30"}`}
                 >
                   {x}
                 </button>
@@ -192,7 +192,7 @@ export function AdPlatformPreviews() {
                   type="button"
                   aria-pressed={cta === c}
                   onClick={() => setCta(c)}
-                  className={`rounded-control border px-3 py-1.5 text-xs ${cta === c ? "border-sky-300 bg-sky-300/10 text-white" : "border-white/10 text-cream-100/70"}`}
+                  className={`tap-min rounded-control border px-3 py-1.5 text-xs ${cta === c ? "border-sky-300 bg-sky-300/10 text-white" : "border-white/10 text-cream-100/70"}`}
                 >
                   {c}
                 </button>

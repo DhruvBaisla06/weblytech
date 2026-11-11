@@ -294,16 +294,19 @@ export function ProjectConfigurator() {
           </p>
           <p className="text-cream-100/50">{STEPS[step]}</p>
         </div>
-        <ol className="mt-3 flex gap-1.5" aria-label="Progress">
+        {/* Each step is a 44 px-tall button (touch target) that draws the thin progress bar inside it; the negative margin keeps the old spacing. */}
+        <ol className="-mt-1.5 flex gap-1.5" aria-label="Progress">
           {STEPS.map((s, i) => (
             <li key={s} className="flex-1" aria-current={i === step ? "step" : undefined}>
               <button
                 type="button"
                 disabled={i > step || submitting}
                 onClick={() => setStep(i)}
-                className={`block h-1.5 w-full rounded-full transition-colors ${i <= step ? "bg-electric-400" : "bg-white/10"} ${i < step ? "cursor-pointer hover:bg-electric-300" : "cursor-default"}`}
+                className={`group flex h-11 w-full items-center ${i < step ? "cursor-pointer" : "cursor-default"}`}
                 aria-label={`Step ${i + 1}: ${s}${i < step ? " (completed, go back)" : i === step ? " (current)" : ""}`}
-              />
+              >
+                <span aria-hidden className={`block h-1.5 w-full rounded-full transition-colors ${i <= step ? "bg-electric-400" : "bg-white/10"} ${i < step ? "group-hover:bg-electric-300" : ""}`} />
+              </button>
             </li>
           ))}
         </ol>

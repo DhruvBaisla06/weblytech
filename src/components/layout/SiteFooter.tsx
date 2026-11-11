@@ -28,7 +28,7 @@ export async function SiteFooter() {
             <ul className="mt-5 space-y-3.5">
               {group.items.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="text-[0.95rem] text-cream-100/80 transition-colors hover:text-white">
+                  <Link href={item.href} className="tap-link text-[0.95rem] text-cream-100/80 transition-colors hover:text-white">
                     {item.label}
                   </Link>
                 </li>
@@ -41,21 +41,21 @@ export async function SiteFooter() {
           <ul className="mt-5 space-y-3.5 text-[0.95rem] text-cream-100/80">
             {contact.contactEmail && (
               <li>
-                <a href={`mailto:${contact.contactEmail}`} className="transition-colors hover:text-white">
+                <a href={`mailto:${contact.contactEmail}`} className="tap-link transition-colors hover:text-white">
                   {contact.contactEmail}
                 </a>
               </li>
             )}
             {contact.phones.map((ph) => (
               <li key={ph}>
-                <a href={`tel:${ph.replace(/[^\d+]/g, "")}`} className="transition-colors hover:text-white">
+                <a href={`tel:${ph.replace(/[^\d+]/g, "")}`} className="tap-link transition-colors hover:text-white">
                   {ph}
                 </a>
               </li>
             ))}
             {contact.instagramUrl && (
               <li>
-                <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">
+                <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className="tap-link transition-colors hover:text-white">
                   Instagram <span aria-hidden>↗</span>
                 </a>
               </li>
@@ -67,12 +67,12 @@ export async function SiteFooter() {
       <Container className="flex flex-col gap-3 border-t border-white/10 py-6 text-xs text-cream-100/45 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <p>© {site.name}. All rights reserved.</p>
-          <Link href="/privacy" className="hover:text-white">
+          <Link href="/privacy" className="tap-link hover:text-white">
             Privacy notice
           </Link>
           <PrivacySettingsButton />
         </div>
-        <Link href="/contact" className="hover:text-white">
+        <Link href="/contact" className="tap-link hover:text-white">
           Start a project
         </Link>
       </Container>

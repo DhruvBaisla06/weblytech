@@ -74,7 +74,7 @@ export function BuildTerminal({ compact = false }: { compact?: boolean }) {
             setRun((r) => r + 1);
           }}
           disabled={!done}
-          className="font-mono text-[0.68rem] text-electric-300 hover:text-white disabled:opacity-30"
+          className="-my-3.5 px-1 py-3.5 font-mono text-[0.68rem] text-electric-300 hover:text-white disabled:opacity-30"
         >
           ↻ Re-run
         </button>

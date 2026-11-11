@@ -150,7 +150,7 @@ export function AudienceSegments() {
                 role="radio"
                 aria-checked={active === s.id}
                 onClick={() => setActive(s.id)}
-                className={`flex items-center gap-2 rounded-control border px-3 py-2 text-left text-sm ${
+                className={`tap-min flex items-center gap-2 rounded-control border px-3 py-2 text-left text-sm ${
                   active === s.id ? "border-sky-300 bg-sky-300/10 text-white" : "border-white/10 text-cream-100/70 hover:border-white/30"
                 }`}
               >

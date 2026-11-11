@@ -72,14 +72,14 @@ export function LeadPipeline() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Illustrative>Demo board, not connected to a CRM</Illustrative>
         <div className="flex gap-2">
-          <button type="button" onClick={addLead} className="rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10">
+          <button type="button" onClick={addLead} className="tap-min rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10">
             + Add lead
           </button>
           <button
             type="button"
             aria-pressed={auto}
             onClick={() => setAuto((a) => !a)}
-            className="rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+            className="tap-min rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
           >
             {auto ? "Pause auto-play" : "Auto-play"}
           </button>

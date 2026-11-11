@@ -33,7 +33,7 @@ export function AdVariantTest() {
         <button
           type="button"
           onClick={runTest}
-          className="rounded-full bg-sky-300 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-navy-950 hover:bg-sky-200"
+          className="tap-min rounded-full bg-sky-300 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-navy-950 hover:bg-sky-200"
         >
           {scores ? "Run again" : "Run test"}
         </button>

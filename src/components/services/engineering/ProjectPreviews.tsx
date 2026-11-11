@@ -38,7 +38,7 @@ function Store({ mobile }: { mobile: boolean }) {
               <button
                 type="button"
                 onClick={() => setCart((c) => c + 1)}
-                className="rounded-control bg-electric-500 px-2 py-1 text-[0.6rem] font-semibold text-white hover:bg-electric-600"
+                className="rounded-control tap-min bg-electric-500 px-2 py-1 text-[0.6rem] font-semibold text-white hover:bg-electric-600"
                 aria-label={`Add ${p.name} to cart`}
               >
                 Add
@@ -134,7 +134,7 @@ export function ProjectPreviews() {
               role="tab"
               aria-selected={kind === t.id}
               onClick={() => setKind(t.id)}
-              className={`rounded-control px-3 py-2 ${kind === t.id ? "bg-electric-500/20 text-white" : "text-cream-100/55 hover:text-white"}`}
+              className={`tap-min rounded-control px-3 py-2 ${kind === t.id ? "bg-electric-500/20 text-white" : "text-cream-100/55 hover:text-white"}`}
             >
               {t.label}
             </button>
@@ -147,7 +147,7 @@ export function ProjectPreviews() {
               type="button"
               aria-pressed={viewport === v}
               onClick={() => setViewport(v)}
-              className={`rounded-control px-3 py-1.5 capitalize ${viewport === v ? "bg-white/10 text-white" : "text-cream-100/50"}`}
+              className={`tap-min rounded-control px-3 py-1.5 capitalize ${viewport === v ? "bg-white/10 text-white" : "text-cream-100/50"}`}
             >
               {v}
             </button>

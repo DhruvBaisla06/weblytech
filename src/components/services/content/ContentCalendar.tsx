@@ -57,7 +57,7 @@ export function ContentCalendar() {
               type="button"
               aria-pressed={visible.has(p)}
               onClick={() => toggle(p)}
-              className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`tap-min flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 visible.has(p) ? "border-navy-900 bg-navy-900 text-cream-50" : "border-navy-900/20 text-navy-900/60"
               }`}
             >

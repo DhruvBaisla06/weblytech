@@ -99,6 +99,62 @@ body {
   }
 }
 
+/*
+ * POINTER-TARGET FLOOR (W1 / A3). WCAG 2.2 AA 2.5.8 asks for at least 24 x 24 CSS px; the project target for touch is 44 x 44.
+ * Controls smaller than the floor get an invisible, centred hit area (a pseudo-element), so layout and appearance are
+ * unchanged. Every pointer: 24 px. Coarse pointers and phone-width viewports: 44 px.
+ * Zero specificity (:where), so any utility class can override it; opt out with .no-hit-area.
+ * Excluded on purpose: links inside running text and headings, and stretched card links (they already use ::after
+ * and rely on their card being the positioned ancestor).
+ */
+@layer base {
+  :where(button, [role="button"], [role="tab"], summary, a:not(p a, h1 a, h2 a, h3 a, h4 a, [class*="after:"])):not(.no-hit-area, :disabled) {
+    position: relative;
+  }
+  :where(button, [role="button"], [role="tab"], summary, a:not(p a, h1 a, h2 a, h3 a, h4 a, [class*="after:"])):not(.no-hit-area, :disabled)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    width: max(100%, 24px);
+    height: max(100%, 24px);
+  }
+  :where(input[type="range"]) {
+    min-height: 1.5rem;
+  }
+}
+@media (pointer: coarse), (max-width: 47.99rem) {
+  @layer base {
+    :where(button, [role="button"], [role="tab"], summary, a:not(p a, h1 a, h2 a, h3 a, h4 a, [class*="after:"])):not(.no-hit-area, :disabled)::after {
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+    }
+    :where(input[type="range"]) {
+      min-height: 2.75rem;
+    }
+  }
+}
+
+/*
+ * Real size (not just hit area) for controls that sit next to each other and would otherwise steal each other's
+ * invisible expansion: at least 44 px on touch and phone-width viewports, unchanged for mouse users on larger screens.
+ *   .tap-min  buttons, chips and tabs      .tap-link  stand-alone text links
+ */
+@layer components {
+  @media (pointer: coarse), (max-width: 47.99rem) {
+    .tap-min {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+    }
+    .tap-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+  }
+}
+
 /* Reduced motion: OS setting or the in-site toggle */
 @media (prefers-reduced-motion: reduce) {
   *,

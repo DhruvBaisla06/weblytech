@@ -44,7 +44,7 @@ export function WireframeAssembly() {
               setManual(true);
               setStage(s);
             }}
-            className={`flex-1 px-4 py-3 transition-colors ${stage === s ? "bg-electric-500/15 text-white" : "text-cream-100/50 hover:text-white"}`}
+            className={`tap-min flex-1 px-4 py-3 transition-colors ${stage === s ? "bg-electric-500/15 text-white" : "text-cream-100/50 hover:text-white"}`}
           >
             {String(stages.indexOf(s) + 1).padStart(2, "0")} {s}
           </button>

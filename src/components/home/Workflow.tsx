@@ -85,7 +85,7 @@ export function Workflow() {
                   {d.index} · {d.name.toUpperCase()}
                 </p>
                 <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-cream-100/70">{steps[i].text}</p>
-                <Link href={d.href} className="mt-4 inline-block text-xs font-semibold uppercase tracking-[0.16em] text-white underline-offset-4 hover:underline">
+                <Link href={d.href} className="tap-link mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-white underline-offset-4 hover:underline">
                   Visit {d.shortName}
                 </Link>
               </li>

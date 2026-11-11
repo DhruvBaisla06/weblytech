@@ -47,7 +47,7 @@ export function PortfolioGrid({ projects }: { projects: Project[] }) {
             aria-pressed={filter === o.id}
             onClick={() => select(o.id)}
             disabled={o.id !== "all" && countFor(o.id) === 0 && filter !== o.id}
-            className={`flex items-center gap-2 rounded-control border px-4 py-2.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+            className={`tap-min flex items-center gap-2 rounded-control border px-4 py-2.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
               filter === o.id ? "border-white bg-white text-navy-900" : "border-white/15 text-cream-100/75 enabled:hover:border-white/40 enabled:hover:text-white"
             }`}
           >

@@ -102,7 +102,7 @@ export function EditingTimeline() {
                   setPlaying(true);
                 }
               }}
-              className="rounded bg-white/10 px-3 py-1 font-mono text-xs hover:bg-white/20"
+              className="tap-min rounded bg-white/10 px-3 py-1 font-mono text-xs hover:bg-white/20"
               aria-label={shouldPlay ? "Pause timeline" : "Play timeline"}
             >
               {shouldPlay ? "❚❚ Pause" : "▶ Play"}

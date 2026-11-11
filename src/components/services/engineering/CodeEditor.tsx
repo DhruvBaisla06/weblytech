@@ -90,7 +90,7 @@ export function CodeEditor() {
               setBooked(false);
               setPlaying(true);
             }}
-            className="rounded px-2 py-1 font-mono text-[0.7rem] text-electric-300 hover:bg-white/5"
+            className="tap-min rounded px-2 py-1 font-mono text-[0.7rem] text-electric-300 hover:bg-white/5"
           >
             ↻ Replay
           </button>

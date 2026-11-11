@@ -35,7 +35,7 @@ export function LandingPageLab() {
               role="tab"
               aria-selected={layer === l.id}
               onClick={() => setLayer(l.id)}
-              className={`rounded-control px-3 py-2 ${layer === l.id ? "bg-sky-300 text-navy-950" : "text-cream-100/60 hover:text-white"}`}
+              className={`tap-min rounded-control px-3 py-2 ${layer === l.id ? "bg-sky-300 text-navy-950" : "text-cream-100/60 hover:text-white"}`}
             >
               {l.label}
             </button>
@@ -125,7 +125,7 @@ export function LandingPageLab() {
                   type="button"
                   aria-pressed={optimised === o}
                   onClick={() => setOptimised(o)}
-                  className={`flex-1 rounded-control px-3 py-1.5 ${optimised === o ? "bg-white/10 text-white" : "text-cream-100/55"}`}
+                  className={`tap-min flex-1 rounded-control px-3 py-1.5 ${optimised === o ? "bg-white/10 text-white" : "text-cream-100/55"}`}
                 >
                   {o ? "After: 4 fields" : "Before: 9 fields"}
                 </button>

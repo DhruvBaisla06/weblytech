@@ -1,0 +1,56 @@
+# Continuous integration (W1 preparation).
+#
+# STATUS: PREPARED, NOT ACTIVE. This repository has no remote, so GitHub never runs this file, and it has NEVER been executed:
+# treat it as unverified until the first real run. See docs/DEPLOYMENT.md, section 6A.
+#
+#   check  runs `npm run check` (typecheck, lint, unit and integration tests on in-memory PostgreSQL, production build).
+#          No secrets, no database service and no external service are needed.
+#   e2e    runs the browser suites in tests/e2e. It is OFF unless the repository variable ENABLE_E2E is "true", and it
+#          uses the pinned devDependency `playwright-core` and installs its Chromium. The studio tests use software
+#          WebGL on a GPU-less runner, so timings are relaxed.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  e2e:
+    if: ${{ vars.ENABLE_E2E == 'true' }}
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      E2E_BROWSER_CHANNEL: chromium
+      E2E_SOFTWARE_GL: "1"
+      E2E_MAX_LONG_TASK_MS: "20000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run test:e2e

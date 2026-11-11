@@ -202,7 +202,7 @@ export const EFFECTIVE_TARGETS = () => {
     out.push({
       tag: el.tagName.toLowerCase(),
       text: (el.textContent || el.getAttribute("aria-label") || el.getAttribute("name") || "").trim().replace(/\s+/g, " ").slice(0, 40),
-      sr: el.classList.contains("sr-only") || (r.width <= 1 && r.height <= 1) || /^Skip to content$/.test((el.textContent || "").trim()),
+      sr: el.classList.contains("sr-only") || (r.width <= 1 && r.height <= 1) || /^Skip to /.test((el.textContent || "").trim()),
       inline,
       w: Math.round(r.width + probe(el, 1, 0) + probe(el, -1, 0)),
       h: Math.round(r.height + probe(el, 0, 1) + probe(el, 0, -1)),

@@ -1,0 +1,20 @@
+/*
+ * Consumer-side sizing for the /work story. Keeps the stacked (pre-hydration) height equal to the pinned height so the
+ * page does not jump when the story is enhanced. The query mirrors PINNED_QUERY in components/story/HorizontalStory.tsx;
+ * the story's own reduced-motion state (stacked by choice) opts out.
+ */
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  .story:not([data-reduced="true"]) .work-story-scene {
+    min-height: calc(100svh - var(--header-h, 0px));
+  }
+}
+
+/* Text links: 24px minimum height for mouse users. Touch and narrow screens get the shared 44px .tap-link instead, so this
+   is the exact complement of that rule's media query (an unlayered rule here would otherwise override it). */
+@media (pointer: fine) and (min-width: 48rem) {
+  .work-story-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+  }
+}

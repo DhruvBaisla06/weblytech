@@ -159,6 +159,11 @@ Verified with `npm run typecheck`, `npm run lint` (0 problems), `npm run build`,
 - `docs/SECURITY_REVIEW_REQUIREMENTS.md`: reviewer criteria, scope, rules of engagement, sign-off rules, checklist (no reviewer contacted).
 - Details, measurements and remaining defects: the W1 report in the session summary and `docs/COMBINED_WEBSITE_CRM_EXECUTION_ROADMAP.md`.
 
+**Work page horizontal storytelling (2026-11-12, local only; not pushed or deployed)**
+- B1/B2 (commit a900030): pure progress maths (`src/lib/story/progress.ts`) and the generic `HorizontalStory` engine (pinned, native scroll-snap and stacked presentations).
+- B3: five-scene introduction on `/work` above the unchanged archive (`components/work/WorkStory.tsx`, copy and counting rules in `content/work-story.ts`). Aggregate counts only, derived from the published records (held records excluded, client work counted separately from concept and capability work); no brand names, media or results. Process steps from portfolio PDF page 28. Browser suite: `tests/e2e/work-story.e2e.mjs`.
+- Not yet verified: Safari and Firefox (only Chromium was available). The temporary fixture route used to prove App Router integration was deleted and never committed.
+
 ## Remaining work
 
 1. Production database + first admin; Resend domain + live delivery test; domain + `NEXT_PUBLIC_SITE_URL` (see PRODUCTION-READINESS).

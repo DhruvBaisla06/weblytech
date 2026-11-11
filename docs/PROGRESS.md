@@ -1,6 +1,6 @@
 # Progress log
 
-Last updated: 2026-10-28
+Last updated: 2026-11-10 (W1 accepted; W2 and CRM Phase 0 preparation documents; earlier sections describe the state at their own dates)
 
 ## Completed and verified
 
@@ -118,7 +118,7 @@ Verified with `npm run typecheck`, `npm run lint` (0 problems), `npm run build`,
 - Tests: vitest suite (32 tests). Docs: `DEPLOYMENT.md`, `PRODUCTION-READINESS.md`.
 
 **Production readiness remediation (2026-10-29)**
-- Local git repository with an initial commit; no remote, nothing pushed.
+- Local git repository with an initial commit; no remote, nothing pushed. *(Correction: when Phase 0 verification started on 2026-11-09 no git repository existed in this folder; it was re-created in Phase 0.1, with two commits and still no remote.)*
 - Site URL validation and indexing rules (`tests/seo.test.ts`); domain setup guide in `docs/DEPLOYMENT.md`.
 - Inquiry configuration checks (variable names only in logs) and `npm run inquiry:test` for live verification.
 - Portfolio integrity tests, `clientApproval` field and `docs/PORTFOLIO-CHECKLIST.md`.
@@ -134,6 +134,30 @@ Verified with `npm run typecheck`, `npm run lint` (0 problems), `npm run build`,
 - Fixed during verification: React form reset wiping CRM inputs on failed submits; follow-ups due today shown as overdue;
   mobile overflow on project pages; cover rule crossing the brand name.
 - Tests: 70 across 7 files.
+
+**Phase 0 verification and Phase 0.1 remediation (2026-11-09)**
+- Dependencies restored with `npm ci`; typecheck, lint, tests and build verified from scratch; browser verification with screenshots. Reports: `docs/PHASE_0_VERIFICATION_REPORT.md`, `docs/PHASE_0_1_REMEDIATION_REPORT.md`.
+- CSP now allows WebAssembly (`'wasm-unsafe-eval'`) and `blob:` for the 3D model decoder and embedded textures; procedural fallbacks for every set-dressing model.
+- Trusted client IP (no spoofable `X-Forwarded-For`), PostgreSQL-backed shared rate limiting, recipient validation and daily caps on prospect emails.
+- Local git repository created (2 commits, no remote).
+
+**Planning and audit (2026-11-09)**
+- `docs/COMPLETE_AGENCY_CRM_IMPLEMENTATION_PLAN.md` (Revision 3.1) and `docs/COMBINED_WEBSITE_CRM_EXECUTION_ROADMAP.md` (website completion audit, CRM audit, decision register, launch gates, owner decisions OC-1 to OC-4).
+
+**W1: website completion and mobile polish (2026-11-09)**
+- Growth zone reachability: hover intent in `studio-store.ts` (a fast-moving pointer passing through a zone no longer changes focus).
+- Homepage start-up: asynchronous shader warm-up, tier-aware (first-visit main-thread blocking about 27 s down to about 1.5 s on the test laptop); sensible starting quality tier.
+- Touch targets: a shared pointer-target floor (24 px everywhere, 44 px on touch and phone widths) plus real-size fixes.
+- Browser suites in `tests/e2e/` (smoke, navigation, studio, demos, targets), error-boundary and hover-intent unit tests, an inert CI workflow, corrected deployment documentation and the two missing documents.
+- W1 closure (2026-11-10): `playwright-core` 1.56.1 pinned as a devDependency (fresh-checkout verified); Content Studio sign no longer hidden by the cyclorama; error boundary exercised in a real browser (`tests/e2e/errors.e2e.mjs`); sweep test made robust against harness stalls; CRM plan U5/U9 wording corrected (documentation only). Browser suites: 108 tests. Not done and not claimed: Lighthouse, real-device, assistive-technology and sound-by-ear checks; 3D asset licences (WI-8) remain a release blocker.
+
+**Preparation (2026-11-10, documents only; nothing built, deployed, provisioned or sent)**
+- Owner accepted W1 closure and decided CR-1 (security reviewer engaged in Phase 0, targeted reviews during development, final assessment of the release candidate before launch, critical and high findings fixed, retested and signed off in writing).
+- `docs/W2_PREPARATION.md`: hosting, domain, PostgreSQL, email, DNS and TLS requirements; backup, restore and monitoring requirements; deployment and rollback checklists; Lighthouse, real-device, accessibility and sound test protocols (none run); launch blockers B1 to B13.
+- `docs/3D_ASSET_MANIFEST.md`: licensing investigation. All 12 model names exist in the Poly Haven catalogue (licence page: CC0), triangle counts recorded; **block preserved** because no download record exists and the concrete texture source is unidentified.
+- `docs/CRM_PHASE0_DECISION_OPTIONS.md`: options for U1 to U7, U9, U11 to U13 (0 of 11 decided; no provider selected).
+- `docs/SECURITY_REVIEW_REQUIREMENTS.md`: reviewer criteria, scope, rules of engagement, sign-off rules, checklist (no reviewer contacted).
+- Details, measurements and remaining defects: the W1 report in the session summary and `docs/COMBINED_WEBSITE_CRM_EXECUTION_ROADMAP.md`.
 
 ## Remaining work
 

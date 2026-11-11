@@ -54,3 +54,4 @@ next-env.d.ts
 # Phase 0 / 0.1 verification screenshots (large binaries; kept locally, not in history)
 /docs/phase0-screenshots/
 /docs/phase0-1-screenshots/
+/docs/w1-screenshots/

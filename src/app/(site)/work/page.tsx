@@ -5,6 +5,7 @@ import { CtaBand } from "@/components/layout/CtaBand";
 import { PageHeader, Section } from "@/components/ui/layout";
 import { ProjectCard } from "@/components/work/ProjectCard";
 import { PortfolioGrid } from "@/components/work/PortfolioGrid";
+import { WorkStory } from "@/components/work/WorkStory";
 import { workTypes, type Project } from "@/content/projects";
 import { getPortfolio } from "@/lib/server/portfolio";
 
@@ -47,7 +48,8 @@ export default async function WorkPage() {
           ))}
         </dl>
       </PageHeader>
-      <Section label="Projects" space="sm" className="pt-0!">
+      <WorkStory projects={projects} />
+      <Section id="projects" label="Projects" space="sm" className="pt-0!">
         <Suspense fallback={<GridFallback projects={projects} />}>
           <PortfolioGrid projects={projects} />
         </Suspense>

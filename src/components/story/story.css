@@ -1,0 +1,225 @@
+/*
+ * Horizontal storytelling engine: local, plain-CSS layout (HorizontalStory.tsx).
+ *
+ * Default = STACKED: scenes follow each other vertically. This is what renders without JavaScript, before hydration, and
+ * under reduced motion, so every scene is always reachable.
+ *   native  (touch / narrow / short screens)  CSS alone: horizontal scroller with scroll-snap.
+ *   pinned  (wide + fine pointer)             JavaScript only: sets data-pinned="true" on the root.
+ *
+ * Colours read the site's Tailwind theme variables, with literal fallbacks so the engine also works standalone.
+ * Keep the @media not all block below in sync with PINNED_QUERY in HorizontalStory.tsx.
+ */
+
+.story {
+  --story-ink: var(--color-cream-50, #faf7f2);
+  --story-muted: rgb(255 255 255 / 0.62);
+  --story-rule: rgb(255 255 255 / 0.12);
+  --story-accent: var(--color-electric-400, #5b8cf6);
+  --story-h: calc(100svh - var(--header-h, 0px));
+  position: relative;
+}
+
+.story__skip {
+  position: absolute;
+  left: 1rem;
+  top: 0.5rem;
+  z-index: 5;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-control, 3px);
+  background: var(--story-accent);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.story__skip:focus {
+  clip-path: none;
+  width: auto;
+  height: auto;
+  overflow: visible;
+}
+
+.story__track {
+  position: relative;
+}
+.story__scene {
+  position: relative;
+  scroll-margin-top: calc(var(--header-h, 0px) + 1rem);
+}
+/* Stacked: a hairline between scenes. */
+.story__scene + .story__scene {
+  border-top: 1px solid var(--story-rule);
+}
+
+/* Controls only exist where they do something and after the page can run them. */
+.story__controls {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+  color: var(--story-ink);
+}
+.story__buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+.story__btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: var(--radius-control, 3px);
+  background: rgb(6 10 21 / 0.6);
+  color: var(--story-ink);
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.story__btn:hover:not(:disabled) {
+  border-color: rgb(255 255 255 / 0.55);
+}
+.story__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.story__btn:focus-visible,
+.story__marker:focus-visible,
+.story__skip:focus-visible {
+  outline: 2px solid var(--story-accent);
+  outline-offset: 2px;
+}
+.story__status {
+  margin: 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  color: var(--story-muted);
+}
+.story__progress {
+  flex: 1 1 8rem;
+  min-width: 6rem;
+  height: 2px;
+  background: var(--story-rule);
+  overflow: hidden;
+}
+.story__fill {
+  display: block;
+  height: 100%;
+  background: var(--story-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.story__markers {
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.story__marker {
+  position: relative;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.story__marker::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 0.4rem;
+  height: 0.4rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.3);
+  transition: background-color 0.2s, scale 0.2s;
+}
+.story__marker[aria-current="step"]::before {
+  background: var(--story-accent);
+  scale: 1.5;
+}
+@media (pointer: coarse), (max-width: 47.99rem) {
+  .story__marker {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* ---------- native: touch, narrow or short screens (the complement of PINNED_QUERY) ---------- */
+@media not all and (min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  .story:not([data-reduced="true"]) .story__track {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .story:not([data-reduced="true"]) .story__scene {
+    flex: 0 0 100%;
+    min-width: 0;
+    border-top: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .story[data-enhanced="true"]:not([data-reduced="true"]) .story__controls {
+    display: flex;
+  }
+}
+
+/* Before hydration the OS reduced-motion setting already applies (the in-site toggle is read after hydration). */
+@media (prefers-reduced-motion: reduce) {
+  .story:not([data-enhanced]) .story__track {
+    display: block;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .story:not([data-enhanced]) .story__scene {
+    flex: none;
+  }
+  .story:not([data-enhanced]) .story__scene + .story__scene {
+    border-top: 1px solid var(--story-rule);
+  }
+}
+
+/* ---------- pinned: wide screens with a fine pointer; set by script only ---------- */
+.story[data-pinned="true"] {
+  /* N screens of height: one is the pinned viewport, the rest is the scroll distance. No overflow on any ancestor here,
+     which would stop position: sticky from working. */
+  height: calc(var(--story-scenes, 1) * var(--story-h));
+}
+.story[data-pinned="true"] .story__viewport {
+  position: sticky;
+  top: var(--header-h, 0px);
+  height: var(--story-h);
+  overflow: hidden;
+  /* clip, not hidden: a clipped box cannot be scrolled, so keyboard focus can never shift the track sideways. */
+  overflow: clip;
+}
+.story[data-pinned="true"] .story__track {
+  display: flex;
+  height: 100%;
+  will-change: transform;
+}
+.story[data-pinned="true"] .story__scene {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  border-top: 0;
+}
+.story[data-pinned="true"] .story__controls {
+  display: flex;
+  position: absolute;
+  inset: auto 0 0 0;
+  pointer-events: none;
+}
+.story[data-pinned="true"] .story__controls > * {
+  pointer-events: auto;
+}

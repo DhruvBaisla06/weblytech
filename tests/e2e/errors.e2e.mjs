@@ -78,7 +78,7 @@ for (const vp of [VIEWPORTS.desktop, VIEWPORTS.mobile]) {
           window.__boom = false;
         });
         await retry.click();
-        await page.getByRole("heading", { level: 1, name: /A studio where the product/i }).waitFor({ timeout: 15_000 });
+        await page.getByRole("heading", { level: 1, name: /We Build Digital Products That Dominate/i }).waitFor({ timeout: 15_000 });
         assert.equal(await page.getByRole("button", { name: /try again/i }).count(), 0);
         assert.equal(new URL(page.url()).pathname, "/about");
       } finally {

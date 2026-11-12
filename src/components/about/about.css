@@ -1,0 +1,37 @@
+/* /about (T09): small enhancements that Tailwind utilities do not express. Transform/opacity only. */
+
+/* Particle headline: the canvas takes the heading's place visually, the heading stays in layout and in the a11y tree. */
+.particle-host[data-particles="on"] .particle-heading,
+.particle-host[data-particles="on"] .particle-heading span {
+  color: transparent !important;
+}
+
+/* Leadership portrait: one clipped corner and an offset hairline frame instead of a plain rectangle. */
+.leader-frame {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3.5rem), calc(100% - 3.5rem) 100%, 0 100%);
+}
+
+/* Process timeline: the connecting rule draws in when the list reveals (Reveal sets data-reveal-state). */
+.process-line {
+  transform-origin: left center;
+}
+[data-reveal-state="pending"] .process-line {
+  transform: scaleX(0);
+}
+[data-reveal-state="in"] .process-line {
+  transform: none;
+  transition: transform 1.6s var(--ease-cinematic) 0.2s;
+}
+@media (max-width: 1023px) {
+  .process-line {
+    transform-origin: top center;
+  }
+  [data-reveal-state="pending"] .process-line {
+    transform: scaleY(0);
+  }
+}
+
+/* Growth Lab backdrop: concentric rings lit from one point. No data is implied. */
+.rings-backdrop {
+  background-image: repeating-radial-gradient(circle at 85% 20%, transparent 0 46px, rgba(125, 211, 252, 0.09) 47px 48px);
+}

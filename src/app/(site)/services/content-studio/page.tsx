@@ -18,7 +18,7 @@ const dept = departmentById("content");
 const detail = services.content;
 const contactHref = "/contact?service=content";
 
-export const metadata: Metadata = pageMetadata({ title: detail.metaTitle, description: detail.metaDescription, path: "/services/content-studio", image: "/services/content-studio/opengraph-image" });
+export const metadata: Metadata = pageMetadata({ title: detail.metaTitle, description: detail.metaDescription, path: "/services/content-studio" });
 
 /** Section heading in the Content Studio voice: warm scene label + editorial serif. */
 function StudioHeading({ id, label, title, intro }: { id: string; label: string; title: string; intro?: string }) {
@@ -66,7 +66,7 @@ export default function ContentStudioPage() {
                 Step onto the set
               </LinkButton>
             </div>
-            <p className="mt-10 font-mono text-xs text-cream-100/45">{platforms.map((p) => p.name).join(" · ")}</p>
+            <p className="mt-10 font-mono text-xs text-cream-100/55">{platforms.map((p) => p.name).join(" · ")}</p>
           </div>
           <HeroSet className="w-full max-w-xl justify-self-center" />
         </Container>

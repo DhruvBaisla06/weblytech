@@ -166,7 +166,7 @@ export function DemoFrame({
   return (
     <figure className="flex min-w-0 flex-col gap-5">
       <div>
-        <p className={`eyebrow ${tone === "light" ? "text-[#b07a3c]" : "text-electric-300"}`}>{label}</p>
+        <p className={`eyebrow ${tone === "light" ? "text-[#845619]" : "text-electric-300"}`}>{label}</p>
         <h3 className={`mt-2 text-2xl font-semibold ${tone === "light" ? "font-display text-navy-900" : "text-white"}`}>{title}</h3>
         <figcaption className={`mt-2 max-w-xl text-sm leading-relaxed ${tone === "light" ? "text-navy-900/65" : "text-cream-100/65"}`}>
           {description}

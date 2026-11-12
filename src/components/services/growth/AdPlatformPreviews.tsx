@@ -18,7 +18,7 @@ const ctas = ["Learn more", "Get quote", "Book now"] as const;
 function Count({ value, limit }: { value: string; limit: number }) {
   const over = value.length > limit;
   return (
-    <span className={`font-mono text-[0.62rem] ${over ? "text-signal-red" : "text-cream-100/45"}`}>
+    <span className={`font-mono text-[0.62rem] ${over ? "text-signal-red" : "text-cream-100/55"}`}>
       {value.length}/{limit}
     </span>
   );
@@ -218,7 +218,7 @@ export function AdPlatformPreviews() {
           </AnimatePresence>
         </div>
       </div>
-      <p className="mt-4 text-xs text-cream-100/45">
+      <p className="mt-4 text-xs text-cream-100/55">
         Mock-ups inspired by common search, social and video ad formats. Not affiliated with or endorsed by any ad platform.
       </p>
     </div>

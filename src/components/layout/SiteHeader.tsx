@@ -7,13 +7,14 @@ import { primaryNav } from "@/content/site";
 import { usePreferences } from "@/lib/preferences";
 import { Arrow, buttonClasses } from "@/components/ui/button";
 
+/**
+ * The link's accessible name comes from its content ("Webly Tech" plus a visually hidden "home"), not from an aria-label:
+ * an aria-label that does not contain the visible text fails WCAG 2.5.3 (Label in Name), because the checker counts the
+ * decorative "W" monogram as visible text. The monogram stays aria-hidden.
+ */
 function Wordmark() {
   return (
-    <Link
-      href="/"
-      className="group flex items-center gap-2.5"
-      aria-label="Webly Tech home"
-    >
+    <Link href="/" className="group flex items-center gap-2.5">
       <span
         aria-hidden
         className="grid h-8 w-8 place-items-center rounded-control bg-electric-500 font-display text-lg leading-none text-white shadow-practical"
@@ -22,6 +23,7 @@ function Wordmark() {
       </span>
       <span className="whitespace-nowrap font-display text-xl tracking-tight text-white">
         Webly <span className="text-electric-300">Tech</span>
+        <span className="sr-only"> home</span>
       </span>
     </Link>
   );

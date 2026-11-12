@@ -70,7 +70,7 @@ export function AdVariantTest() {
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-xs text-cream-100/45" aria-live="polite">
+      <p className="mt-4 text-xs text-cream-100/55" aria-live="polite">
         {scores
           ? `Variant ${variants[winner].id} wins this simulated round. In a real test, budget shifts only after results reach statistical confidence.`
           : "Press Run test to simulate a round of creative testing."}

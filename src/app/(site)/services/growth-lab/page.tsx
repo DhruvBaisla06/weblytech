@@ -21,7 +21,7 @@ const dept = departmentById("growth");
 const detail = services.growth;
 const contactHref = "/contact?service=growth";
 
-export const metadata: Metadata = pageMetadata({ title: detail.metaTitle, description: detail.metaDescription, path: "/services/growth-lab", image: "/services/growth-lab/opengraph-image" });
+export const metadata: Metadata = pageMetadata({ title: detail.metaTitle, description: detail.metaDescription, path: "/services/growth-lab" });
 
 const signals = ["Pixel & Conversions API", "GA4 events", "Offline conversions", "CRM stages", "UTM governance"];
 

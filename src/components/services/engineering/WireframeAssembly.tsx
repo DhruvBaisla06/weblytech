@@ -134,7 +134,7 @@ export function WireframeAssembly() {
             </div>
           </div>
         </div>
-        <p className="mt-3 font-mono text-[0.7rem] text-cream-100/45" aria-live="polite">
+        <p className="mt-3 font-mono text-[0.7rem] text-cream-100/55" aria-live="polite">
           {stage === "Wireframe" && "// structure first: layout, hierarchy, content priorities"}
           {stage === "Design" && "// design system applied: type, colour, imagery"}
           {stage === "Build" && "// production build: interaction states, data, responsive behaviour"}

@@ -16,7 +16,7 @@ export function Eyebrow({
   tone?: "blue" | "muted" | "warm";
   as?: "p" | "div";
 }) {
-  const color = { blue: "text-electric-300", muted: "text-cream-100/50", warm: "text-[#b07a3c]" }[tone];
+  const color = { blue: "text-electric-300", muted: "text-cream-100/50", warm: "text-[#845619]" }[tone];
   return (
     <As className={`eyebrow flex items-center gap-3 ${color} ${className}`}>
       <span aria-hidden className="h-px w-6 bg-current opacity-60" />

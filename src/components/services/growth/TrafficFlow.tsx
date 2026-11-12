@@ -160,7 +160,7 @@ export function TrafficFlow() {
               aria-pressed={enabled[s.id]}
               onClick={() => setEnabled((e) => ({ ...e, [s.id]: !e[s.id] }))}
               className={`tap-min flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                enabled[s.id] ? "border-white/30 bg-white/10 text-white" : "border-white/10 text-white/40"
+                enabled[s.id] ? "border-white/30 bg-white/10 text-white" : "border-white/10 text-white/55"
               }`}
             >
               <span className="h-2 w-2 rounded-full" style={{ background: s.color }} aria-hidden />

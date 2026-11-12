@@ -24,7 +24,7 @@ export async function SiteFooter() {
         </div>
         {footerNav.map((group) => (
           <nav key={group.heading} aria-label={`Footer: ${group.heading}`}>
-            <p className="eyebrow text-cream-100/45">{group.heading}</p>
+            <p className="eyebrow text-cream-100/55">{group.heading}</p>
             <ul className="mt-5 space-y-3.5">
               {group.items.map((item) => (
                 <li key={item.href}>
@@ -37,7 +37,7 @@ export async function SiteFooter() {
           </nav>
         ))}
         <div>
-          <p className="eyebrow text-cream-100/45">Contact</p>
+          <p className="eyebrow text-cream-100/55">Contact</p>
           <ul className="mt-5 space-y-3.5 text-[0.95rem] text-cream-100/80">
             {contact.contactEmail && (
               <li>
@@ -64,7 +64,7 @@ export async function SiteFooter() {
           </ul>
         </div>
       </Container>
-      <Container className="flex flex-col gap-3 border-t border-white/10 py-6 text-xs text-cream-100/45 sm:flex-row sm:items-center sm:justify-between">
+      <Container className="flex flex-col gap-3 border-t border-white/10 py-6 text-xs text-cream-100/55 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <p>© {site.name}. All rights reserved.</p>
           <Link href="/privacy" className="tap-link hover:text-white">

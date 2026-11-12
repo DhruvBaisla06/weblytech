@@ -19,7 +19,7 @@ const dept = departmentById("engineering");
 const detail = services.engineering;
 const contactHref = "/contact?service=engineering";
 
-export const metadata: Metadata = pageMetadata({ title: detail.metaTitle, description: detail.metaDescription, path: "/services/digital-engineering", image: "/services/digital-engineering/opengraph-image" });
+export const metadata: Metadata = pageMetadata({ title: detail.metaTitle, description: detail.metaDescription, path: "/services/digital-engineering" });
 
 /** Section heading in the Engineering voice: mono path label + sans headline. */
 function EngHeading({ id, label, title, intro }: { id: string; label: string; title: string; intro?: string }) {
@@ -27,7 +27,7 @@ function EngHeading({ id, label, title, intro }: { id: string; label: string; ti
     <div className="mb-12 max-w-3xl">
       <TrackView event="service_page_view" props={{ service: "engineering" }} />
       <p className="font-mono text-xs text-electric-300">
-        <span className="text-cream-100/40">{"// "}</span>
+        <span className="text-cream-100/55">{"// "}</span>
         {label}
       </p>
       <h2 id={id} className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">

@@ -52,7 +52,7 @@ export function PortfolioGrid({ projects }: { projects: Project[] }) {
             }`}
           >
             {o.label}
-            <span className={`font-mono text-[0.7rem] ${filter === o.id ? "text-navy-900/60" : "text-cream-100/40"}`}>{countFor(o.id)}</span>
+            <span className={`font-mono text-[0.7rem] ${filter === o.id ? "text-navy-900/60" : "text-cream-100/55"}`}>{countFor(o.id)}</span>
           </button>
         ))}
       </div>

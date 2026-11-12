@@ -63,37 +63,36 @@ export function isIndexable() {
   return isProductionDeployment() && resolveSiteUrl().source !== "fallback";
 }
 
-/** Root share card (app/opengraph-image.tsx). Service segments override it with their own file. */
-const DEFAULT_OG = { url: "/opengraph-image", width: 1200, height: 630, alt: `${site.name}: We build what moves business.` };
-
 /**
  * Per-page metadata: unique title and description, a canonical path (query
  * strings such as ?category= or ?service= canonicalise to the clean path)
- * and matching Open Graph / Twitter fields. The share image defaults to the
- * root card; segments with their own opengraph-image file take precedence.
+ * and matching Open Graph / Twitter fields.
+ *
+ * Share images are deliberately NOT set here. Next.js serves opengraph-image files at content-hashed URLs
+ * (for example /opengraph-image-12o0cb), so a hard-coded path 404s. The file convention supplies the correct URL. A page
+ * that sets its own openGraph does not inherit its parent segment's image, so every page has an opengraph-image file next
+ * to it: the home page uses app/(site)/opengraph-image.tsx; the services, work, work/[slug], about, contact and privacy
+ * each have their own. A new public page needs one too, and should be added to ROUTES in tests/e2e/helpers.mjs so that
+ * tests/e2e/share-images.e2e.mjs checks it.
  */
 export function pageMetadata({
   title,
   description,
   path,
   noindex = false,
-  image,
 }: {
   title?: string;
   description: string;
   path: string;
   noindex?: boolean;
-  /** Path of a segment-specific opengraph-image route, e.g. "/services/growth-lab/opengraph-image". */
-  image?: string;
 }): Metadata {
-  const og = image ? { ...DEFAULT_OG, url: image, alt: title ? `${site.name}: ${title}` : DEFAULT_OG.alt } : DEFAULT_OG;
   const ogTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
   return {
     ...(title ? { title } : {}),
     description,
     alternates: { canonical: path },
-    openGraph: { title: ogTitle, description, url: path, siteName: site.name, type: "website", locale: "en_US", images: [og] },
-    twitter: { card: "summary_large_image", title: ogTitle, description, images: [og.url] },
+    openGraph: { title: ogTitle, description, url: path, siteName: site.name, type: "website", locale: "en_US" },
+    twitter: { card: "summary_large_image", title: ogTitle, description },
     ...(noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }

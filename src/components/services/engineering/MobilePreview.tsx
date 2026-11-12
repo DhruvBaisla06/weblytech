@@ -15,7 +15,7 @@ function HomeScreen() {
       {["Strategy call", "Design review", "Launch check"].map((x, i) => (
         <div key={x} className={`rounded-xl p-3 ${i === 0 ? "bg-electric-500" : "bg-white/5"}`}>
           <p className="text-xs font-semibold text-white">{x}</p>
-          <p className="text-[0.65rem] text-white/60">{["Mon 10:00", "Wed 14:30", "Fri 09:00"][i]}</p>
+          <p className={`text-[0.65rem] ${i === 0 ? "text-white" : "text-white/60"}`}>{["Mon 10:00", "Wed 14:30", "Fri 09:00"][i]}</p>
         </div>
       ))}
     </div>
@@ -103,7 +103,7 @@ export function MobilePreview() {
                 setManual(true);
                 setScreen(s);
               }}
-              className={`px-2 text-[0.68rem] font-semibold ${screen === s ? "text-electric-300" : "text-white/45"}`}
+              className={`px-2 text-[0.68rem] font-semibold ${screen === s ? "text-electric-300" : "text-white/55"}`}
             >
               {s}
             </button>

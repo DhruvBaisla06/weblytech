@@ -60,7 +60,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
-  partialPrefetching: true,
+  // Off on purpose (B6-T02). With it on, Next serves the app shell instantly (HTTP 200) for a /work/<slug> that was not listed at
+  // build time and streams the page afterwards, so an unknown or held project slug answered 200 on its first request and 404 only
+  // on later ones. Off, the first request waits for the render and returns a real 404 (noindex is unchanged). Measured
+  // before and after in docs/B6_IMPLEMENTATION_REPORT.md.
+  partialPrefetching: false,
   poweredByHeader: false,
   images: {
     remotePatterns: mediaOrigin ? [{ protocol: "https", hostname: new URL(mediaOrigin).hostname }] : [],

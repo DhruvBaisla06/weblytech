@@ -144,7 +144,7 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
             </div>
           )}
           <nav aria-label="On this page" className="mt-8 hidden lg:block">
-            <p className="eyebrow text-cream-100/45">On this page</p>
+            <p className="eyebrow text-cream-100/55">On this page</p>
             <ul className="mt-3 space-y-2 text-sm">
               {sections.map(([id, label]) => (
                 <li key={id}>
@@ -210,7 +210,7 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
                     <p className="font-display text-4xl text-white">{r.value}</p>
                     <p className="mt-1 font-semibold text-white">{r.metric}</p>
                     <p className="mt-2 text-sm text-cream-100/70">{r.context}</p>
-                    <p className="mt-4 text-xs text-cream-100/45">
+                    <p className="mt-4 text-xs text-cream-100/55">
                       {r.period} · Verified by: {r.verifiedBy}
                     </p>
                   </li>

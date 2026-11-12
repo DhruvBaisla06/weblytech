@@ -6,6 +6,9 @@ import { usePreferences } from "@/lib/preferences";
 
 const DURATION = 30; // seconds of programme
 
+/** Clip labels need 4.5:1 on their translucent colour: bright clips (green, amber) take dark text, the rest light text. */
+const clipText = (color: string) => ([1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0) > 150 ? "text-navy-950" : "text-white/90");
+
 type Clip = { start: number; end: number; label: string; color: string; look?: string };
 type Track = { name: string; clips: Clip[] };
 
@@ -73,7 +76,7 @@ export function EditingTimeline() {
     <div ref={ref} className="overflow-hidden rounded-sm bg-[#121212] text-white">
       <div className="grid gap-px bg-white/5 md:grid-cols-[1fr_1.6fr_1fr]">
         <div className="hidden bg-[#161616] p-3 md:block">
-          <p className="font-mono text-[0.65rem] uppercase text-white/40">Bins</p>
+          <p className="font-mono text-[0.65rem] uppercase text-white/55">Bins</p>
           <ul className="mt-2 space-y-1.5 text-xs text-white/70">
             {["A-cam selects", "B-cam selects", "Interview", "Music", "Graphics"].map((b) => (
               <li key={b} className="rounded bg-white/5 px-2 py-1">
@@ -113,7 +116,7 @@ export function EditingTimeline() {
           </div>
         </div>
         <div className="hidden bg-[#161616] p-3 md:block">
-          <p className="font-mono text-[0.65rem] uppercase text-white/40">Colour</p>
+          <p className="font-mono text-[0.65rem] uppercase text-white/55">Colour</p>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {["Lift", "Gamma", "Gain"].map((w) => (
               <div key={w} className="text-center">
@@ -153,13 +156,13 @@ export function EditingTimeline() {
         >
           {tracks.map((tr) => (
             <div key={tr.name} className="relative h-7 rounded-sm bg-white/4">
-              <span className="absolute -left-20 top-1/2 w-18 -translate-y-1/2 truncate font-mono text-[0.6rem] text-white/45 sm:-left-24 sm:w-22">
+              <span className="absolute -left-20 top-1/2 w-18 -translate-y-1/2 truncate font-mono text-[0.6rem] text-white/55 sm:-left-24 sm:w-22">
                 {tr.name}
               </span>
               {tr.clips.map((c) => (
                 <span
                   key={c.label + c.start}
-                  className="absolute top-0.5 bottom-0.5 overflow-hidden rounded-sm px-1.5 text-[0.6rem] leading-6 text-white/90"
+                  className={`absolute top-0.5 bottom-0.5 overflow-hidden rounded-sm px-1.5 text-[0.6rem] leading-6 ${clipText(c.color)}`}
                   style={{ left: `${(c.start / DURATION) * 100}%`, width: `${((c.end - c.start) / DURATION) * 100}%`, background: `${c.color}b3` }}
                 >
                   {c.label}
@@ -171,7 +174,7 @@ export function EditingTimeline() {
             <span className="absolute -left-1.5 -top-0.5 h-0 w-0 border-x-[6px] border-t-[7px] border-x-transparent border-t-signal-red" />
           </span>
         </div>
-        <p className="mt-3 text-[0.68rem] text-white/40">Drag across the tracks to scrub, or use the arrow keys.</p>
+        <p className="mt-3 text-[0.68rem] text-white/55">Drag across the tracks to scrub, or use the arrow keys.</p>
       </div>
     </div>
   );

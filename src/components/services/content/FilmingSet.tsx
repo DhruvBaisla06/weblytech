@@ -209,7 +209,7 @@ export function FilmingSet() {
             onChange={(e) => setKelvin(Number(e.target.value))}
             className="mt-3 w-full accent-[#b07a3c]"
           />
-          <div className="mt-1 flex justify-between text-[0.65rem] text-navy-900/55">
+          <div className="mt-1 flex justify-between text-[0.65rem] text-navy-900/65">
             <span>Tungsten</span>
             <span>Daylight</span>
           </div>

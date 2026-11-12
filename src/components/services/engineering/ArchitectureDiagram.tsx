@@ -80,7 +80,7 @@ export function ArchitectureDiagram() {
       <div className="border-t border-white/10 p-5" aria-live="polite">
         <p className="font-mono text-xs text-electric-300">{sel.label}</p>
         <p className="mt-1 text-sm text-cream-100/75">{sel.detail}</p>
-        <p className="mt-2 text-xs text-cream-100/40">Example architecture. Every project&apos;s design is chosen to fit its requirements.</p>
+        <p className="mt-2 text-xs text-cream-100/55">Example architecture. Every project&apos;s design is chosen to fit its requirements.</p>
       </div>
     </div>
   );

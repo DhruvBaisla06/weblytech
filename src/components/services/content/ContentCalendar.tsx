@@ -74,13 +74,13 @@ export function ContentCalendar() {
       <div className="mt-5 overflow-x-auto">
         <div className="grid min-w-160 grid-cols-7 gap-1.5">
           {days.map((d) => (
-            <p key={d} className="pb-1 text-center font-mono text-[0.65rem] uppercase text-navy-900/50">
+            <p key={d} className="pb-1 text-center font-mono text-[0.65rem] uppercase text-navy-900/65">
               {d}
             </p>
           ))}
           {Array.from({ length: 14 }, (_, day) => (
             <div key={day} className="min-h-24 rounded-md bg-cream-100 p-1.5">
-              <p className="mb-1 font-mono text-[0.6rem] text-navy-900/40">{day + 1}</p>
+              <p className="mb-1 font-mono text-[0.6rem] text-navy-900/65">{day + 1}</p>
               <ul className="space-y-1">
                 <AnimatePresence initial={false}>
                   {posts

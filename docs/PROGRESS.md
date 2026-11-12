@@ -170,6 +170,14 @@ Verified with `npm run typecheck`, `npm run lint` (0 problems), `npm run build`,
 - Cross-browser (Playwright Firefox 142.0.1 and WebKit 26.0, installed in the external cache, not the repo; WebKit is Playwright's build, not Safari itself): `/work` suite 12 of 12 in Firefox and in WebKit; story engine harness 67 of 67 in Firefox, 64 of 67 in WebKit (the 3 are Tab-order checks: WebKit's Tab skips links by default, confirmed on a page with no story; the same behaviour passes with programmatic focus). Chromium-only touch-swipe checks (6) were not run in Firefox or WebKit. WebKit needed a test-only workaround because the production CSP `upgrade-insecure-requests` makes it fetch plain-http loopback scripts over https; that does not affect HTTPS deployments. Firefox has no mobile-device emulation in Playwright, so its phone and tablet runs used touch and viewport only. No real Safari, iOS or macOS device was available.
 - Pre-existing issues recorded for separate work in `docs/FOLLOW_UP_TASKS.md`: filter count label contrast, header logo label mismatch, `/work` mobile LCP.
 
+**B6 implementation, tasks T01 to T07 and the T02 and N1 closure (2026-11-12; committed locally as one checkpoint; not pushed or deployed)**
+- Source: `docs/B6_AUDIT.md` section G. Full evidence and per-task results: `docs/B6_IMPLEMENTATION_REPORT.md`.
+- T01 share images fixed (hashed URLs via the file convention; five new `opengraph-image` files); T03 and T04 contrast fixed (Lighthouse accessibility 100 on 9 pages, desktop and mobile; was 92 to 97); T05 header logo name; T06 form overflow (0 px at 320 to 768 px); T07 new inquiry-form browser suite.
+- T02 closed: `partialPrefetching` is now `false` in `next.config.ts`, so the very first request for a never-seen or held project slug returns a real HTTP 404 (noindex unchanged). Benchmarked before and after with 7 repetitions: navigation equal or faster, prefetch bytes +19 percent, one-off render of a never-seen slug +41 ms; no significant regression (`docs/B6_IMPLEMENTATION_REPORT.md`).
+- N1 fixed: the inquiry form no longer drops keyboard focus to `<body>` after a step change (focus moves to the new step's heading once it is mounted, never to the exiting one, and not when the visitor has moved focus elsewhere or when an error merely clears). 9 new focus tests.
+- Tests: 170 unit; 166 browser, all passing, no `todo` (the previous 120 still pass); Lighthouse accessibility 100 on 9 pages at desktop and mobile.
+- Remaining B6: T08 to T13 (owner decisions, About content, service claims, cross-browser, optional polish, mobile LCP). B6 about 88 percent.
+
 ## Remaining work
 
 1. Production database + first admin; Resend domain + live delivery test; domain + `NEXT_PUBLIC_SITE_URL` (see PRODUCTION-READINESS).

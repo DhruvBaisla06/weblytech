@@ -114,9 +114,9 @@ export function LeadPipeline() {
                             type="button"
                             onClick={() => advance(l.id)}
                             className="mt-2 text-[0.65rem] font-semibold text-sky-300 hover:text-sky-200"
-                            aria-label={`Move ${l.name} to ${stages[si + 1]}`}
+                            aria-label={`Advance ${l.name} to ${stages[si + 1]}`}
                           >
-                            Advance →
+                            Advance <span aria-hidden>→</span>
                           </button>
                         )}
                       </motion.li>

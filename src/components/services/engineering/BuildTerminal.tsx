@@ -31,7 +31,7 @@ const SCRIPT: Line[] = [
 const toneClass: Record<NonNullable<Line["tone"]>, string> = {
   cmd: "text-white",
   ok: "text-signal-green",
-  dim: "text-cream-100/45",
+  dim: "text-cream-100/55",
   info: "text-electric-300",
   warn: "text-signal-amber",
 };
@@ -95,7 +95,7 @@ export function BuildTerminal({ compact = false }: { compact?: boolean }) {
       </div>
       <div className="flex items-center justify-between border-t border-white/10 px-4 py-2 font-mono text-[0.65rem]">
         <span className={done ? "text-signal-green" : "text-cream-100/50"}>{done ? "● pipeline passed" : "● running"}</span>
-        <span className="text-cream-100/35">illustrative sample output</span>
+        <span className="text-cream-100/55">illustrative sample output</span>
       </div>
       <p className="sr-only" aria-live="polite">
         {done ? "Sample pipeline finished: type check, lint, tests, build, accessibility and end-to-end checks passed; preview deployed." : ""}

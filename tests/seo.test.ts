@@ -45,3 +45,14 @@ describe("indexability", () => {
     expect(seo.isIndexable()).toBe(false);
   });
 });
+
+describe("pageMetadata share images", () => {
+  it("never hard-codes share image URLs (Next serves opengraph-image files at hashed URLs, so a fixed path 404s)", async () => {
+    const seo = await load({ NEXT_PUBLIC_SITE_URL: "https://www.your-domain.example" });
+    const m = seo.pageMetadata({ title: "Work", path: "/work", description: "A description long enough to be useful." });
+    expect(m.openGraph).toBeDefined();
+    expect((m.openGraph as { images?: unknown }).images).toBeUndefined();
+    expect((m.twitter as { images?: unknown }).images).toBeUndefined();
+    expect((m.twitter as { card?: string }).card).toBe("summary_large_image");
+  });
+});

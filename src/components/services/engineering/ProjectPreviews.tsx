@@ -95,7 +95,7 @@ function Booking({ mobile }: { mobile: boolean }) {
   return (
     <div className="bg-white p-4 text-navy-900">
       <p className="text-sm font-semibold">Book a consultation</p>
-      <p className="text-[0.65rem] text-navy-900/50">Thursday</p>
+      <p className="text-[0.65rem] text-navy-900/65">Thursday</p>
       <div className={`mt-3 grid gap-2 ${mobile ? "grid-cols-2" : "grid-cols-6"}`}>
         {slots.map((s) => (
           <button
@@ -184,7 +184,7 @@ export function ProjectPreviews() {
           </AnimatePresence>
         </motion.div>
       </div>
-      <p className="mt-3 text-xs text-cream-100/45">Concept previews built for this page, not client projects. Every button works.</p>
+      <p className="mt-3 text-xs text-cream-100/55">Concept previews built for this page, not client projects. Every button works.</p>
     </div>
   );
 }

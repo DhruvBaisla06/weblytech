@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { departments, type DepartmentId } from "@/content/departments";
 import { contactDefaults, site } from "@/content/site";
 import { readAttribution } from "@/lib/attribution";
@@ -115,7 +115,9 @@ export function ProjectConfigurator() {
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  /** Key of the heading that should take focus as soon as it is mounted; null when no focus move is pending. */
+  const pendingFocusKey = useRef<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const startedAt = useRef<number | null>(null);
   /** One id per form session: a retried or double-submitted brief is stored once (server-side idempotency). */
@@ -129,14 +131,40 @@ export function ProjectConfigurator() {
     submissionId.current = crypto.randomUUID();
   }, []);
 
-  // Focus the step heading whenever the step or outcome changes (not on first load).
-  const lastFocusKey = useRef(`${step}:${status.kind}`);
+  // Focus management. A step change, an error appearing, or a result moves focus to the matching heading (not on first load, and
+  // not when an error merely clears). Steps swap through AnimatePresence "wait": the OLD heading stays mounted while it animates
+  // out, so focusing "the heading" at once would focus an element that is about to disappear and focus would fall to <body>.
+  // Instead the move is pending until a heading carrying the NEW key is mounted (see setHeading), and it is skipped if the
+  // visitor has meanwhile moved focus to somewhere else on the page.
+  const headingKey = status.kind === "delivered" || status.kind === "demo" ? `outcome:${status.kind}` : `step:${step}`;
+  const focusPendingHeading = useCallback(() => {
+    const el = headingRef.current;
+    const key = pendingFocusKey.current;
+    if (!key || !el || !el.isConnected || el.dataset.focusKey !== key) return;
+    pendingFocusKey.current = null;
+    const active = document.activeElement;
+    const scope = el.closest("form");
+    if (active && active !== document.body && scope && !scope.contains(active)) return; // focus was moved elsewhere: leave it
+    el.focus();
+  }, []);
+  const setHeading = useCallback(
+    (el: HTMLHeadingElement | null) => {
+      headingRef.current = el;
+      if (el) focusPendingHeading();
+    },
+    [focusPendingHeading],
+  );
+  const previous = useRef({ step, kind: status.kind });
   useEffect(() => {
-    const key = `${step}:${status.kind}`;
-    if (key === lastFocusKey.current || status.kind === "submitting") return;
-    lastFocusKey.current = key;
-    headingRef.current?.focus();
-  }, [step, status.kind]);
+    const was = previous.current;
+    previous.current = { step, kind: status.kind };
+    const stepChanged = was.step !== step;
+    const enteredError = was.kind !== "error" && status.kind === "error";
+    const enteredOutcome = was.kind !== status.kind && (status.kind === "delivered" || status.kind === "demo");
+    if (!stepChanged && !enteredError && !enteredOutcome) return;
+    pendingFocusKey.current = headingKey;
+    focusPendingHeading();
+  }, [step, status.kind, headingKey, focusPendingHeading]);
 
   const set = <K extends keyof Inquiry>(key: K, value: Inquiry[K]) => {
     setData((d) => ({ ...d, [key]: value }));
@@ -235,7 +263,7 @@ export function ProjectConfigurator() {
   if (status.kind === "delivered" || status.kind === "demo") {
     return (
       <div className="rounded-card border border-white/10 bg-navy-850 p-8 sm:p-10" role="status">
-        <h2 ref={headingRef} tabIndex={-1} className="heading-headline text-white outline-none">
+        <h2 ref={setHeading} data-focus-key={headingKey} tabIndex={-1} className="heading-headline text-white outline-none">
           {status.kind === "delivered" ? "Thank you. Your brief is with us." : "Your brief is complete, but was not sent."}
         </h2>
         {status.kind === "delivered" ? (
@@ -321,7 +349,7 @@ export function ProjectConfigurator() {
           transition={{ duration: 0.22 }}
           className="mt-10 space-y-8"
         >
-          <h2 id={`${uid}-heading`} ref={headingRef} tabIndex={-1} className="heading-headline text-white outline-none">
+          <h2 id={`${uid}-heading`} ref={setHeading} data-focus-key={headingKey} tabIndex={-1} className="heading-headline text-white outline-none">
             {headings[step]}
           </h2>
 
@@ -573,7 +601,8 @@ export function ProjectConfigurator() {
         </div>
       )}
 
-      <div className="mt-10 flex items-center justify-between gap-4">
+      {/* flex-wrap: "Back" plus "Send project brief" (a long nowrap label) is wider than the form on narrow phones; wrapping avoids horizontal page overflow. */}
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         {step > 0 ? (
           <Button variant="ghost" onClick={() => setStep((s) => s - 1)} disabled={submitting}>
             ← Back
@@ -581,7 +610,7 @@ export function ProjectConfigurator() {
         ) : (
           <span />
         )}
-        <Button type="submit" disabled={submitting} aria-live="polite">
+        <Button type="submit" disabled={submitting} aria-live="polite" className="ml-auto">
           {step < last ? (
             <>
               Continue <Arrow />

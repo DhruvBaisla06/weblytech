@@ -73,7 +73,7 @@ export function FunnelCalculator() {
         <NumberField label="Landing page conversion" value={lpRate} onChange={setLpRate} min={0.5} max={15} step={0.5} suffix="%" />
         <NumberField label="Leads that qualify" value={qualRate} onChange={setQualRate} min={5} max={100} step={5} suffix="%" />
         <NumberField label="Qualified leads that close" value={closeRate} onChange={setCloseRate} min={5} max={100} step={5} suffix="%" />
-        <p className="text-xs leading-relaxed text-cream-100/45">
+        <p className="text-xs leading-relaxed text-cream-100/55">
           Your assumptions, multiplied. This is arithmetic, not a forecast. Real rates depend on your market, offer and sales process.
         </p>
       </div>
@@ -83,7 +83,7 @@ export function FunnelCalculator() {
           return (
             <div key={s.label} className="flex flex-col items-center">
               <motion.div
-                className="flex h-12 items-center justify-center rounded-md text-sm font-semibold text-white"
+                className={`flex h-12 items-center justify-center rounded-md text-sm font-semibold ${i < 2 ? "text-navy-950" : "text-white"}`}
                 animate={{ width: `${width}%` }}
                 transition={{ duration: reducedMotion ? 0 : 0.5 }}
                 style={{ background: `rgba(56,189,248,${0.85 - i * 0.18})`, minWidth: 120 }}

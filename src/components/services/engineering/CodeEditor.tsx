@@ -81,7 +81,7 @@ export function CodeEditor() {
         <div className="flex items-center justify-between border-b border-white/10 bg-[#0e1628] px-3 py-2">
           <div className="flex items-center gap-2 font-mono text-xs">
             <span className="rounded bg-[#15203a] px-2.5 py-1 text-cream-50">BookingCard.tsx</span>
-            <span className="hidden px-2 text-cream-100/40 sm:inline">api.ts</span>
+            <span className="hidden px-2 text-cream-100/55 sm:inline">api.ts</span>
           </div>
           <button
             type="button"
@@ -95,7 +95,7 @@ export function CodeEditor() {
             ↻ Replay
           </button>
         </div>
-        <pre className="overflow-x-auto p-4 font-mono text-[0.78rem] leading-6" aria-label="Example React component source code">
+        <pre role="group" className="overflow-x-auto p-4 font-mono text-[0.78rem] leading-6" aria-label="Example React component source code">
           <code>
             {visibleLines(shown, done).map((line, i) =>
               line.empty ? (
@@ -125,7 +125,7 @@ export function CodeEditor() {
       </div>
 
       <div className="flex flex-col p-5">
-        <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-cream-100/45">Live preview</p>
+        <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-cream-100/55">Live preview</p>
         <div className="mt-4 grid flex-1 place-items-center rounded-md bg-[#f7f8fb] p-6">
           <AnimatePresence mode="wait">
             {done ? (
@@ -135,7 +135,7 @@ export function CodeEditor() {
                 animate={{ opacity: 1, scale: 1 }}
                 className="w-full max-w-55 rounded-card bg-white p-5 shadow-[0_20px_40px_-20px_rgba(10,15,30,0.4)]"
               >
-                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-navy-900/50">Consultation</p>
+                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-navy-900/65">Consultation</p>
                 <h4 className="mt-1 text-lg font-semibold text-navy-900">Thu · 10:30</h4>
                 <button
                   type="button"
@@ -147,13 +147,13 @@ export function CodeEditor() {
                 </button>
               </motion.article>
             ) : (
-              <motion.p key="wait" exit={{ opacity: 0 }} className="font-mono text-xs text-navy-900/40">
+              <motion.p key="wait" exit={{ opacity: 0 }} className="font-mono text-xs text-navy-900/65">
                 waiting for build…
               </motion.p>
             )}
           </AnimatePresence>
         </div>
-        <p className="mt-3 text-xs text-cream-100/45">The preview is a working component. Try the button.</p>
+        <p className="mt-3 text-xs text-cream-100/55">The preview is a working component. Try the button.</p>
       </div>
     </div>
   );

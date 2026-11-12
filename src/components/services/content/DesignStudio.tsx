@@ -93,7 +93,7 @@ export function DesignStudio() {
             onChange={(e) => setHeadline(e.target.value)}
             className="mt-2 w-full rounded-control border border-navy-900/20 px-3 py-2.5 text-sm text-navy-900 focus:border-navy-900 focus:outline-none"
           />
-          <p className="mt-1 text-xs text-navy-900/45">{36 - headline.length} characters left</p>
+          <p className="mt-1 text-xs text-navy-900/65">{36 - headline.length} characters left</p>
         </div>
       </div>
 

@@ -76,7 +76,7 @@ export function LandingPageLab() {
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="rounded-control border border-navy-900/15 bg-white px-2 py-1 text-[0.62rem] text-navy-900/50"
+                      className="rounded-control border border-navy-900/15 bg-white px-2 py-1 text-[0.62rem] text-navy-900/65"
                     >
                       {f}
                     </motion.div>

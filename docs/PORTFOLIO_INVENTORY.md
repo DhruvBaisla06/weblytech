@@ -37,7 +37,7 @@ responsibility. The PDF is the owner's own published material, so the names are 
 | 2 | 8 | Parryah Infra | @parryahinfra | Property seller | Full stack¹ | reel DZNawWXp7jw | |
 | 3 | 9 | Tama Brewery & World Kitchen | @tamabreweryandworldkitchen | Luxury aesthetic café | Brand shoots, SMM | reel Cu9Uc1nMO9L | **Resolved:** headline said "Brewberry"; logo and handle say "Brewery & World Kitchen" |
 | 4 | 10 | SOHA Group | @sohagroupofficial | Real estate | Full stack¹ | profile link | No specific reel |
-| 5 | 11 | Omaxe Ltd | @omaxeltd | Real estate | Full stack¹ | reel DZ1QP3pDYjF | Listed company: confirm scope and naming permission |
+| 5 | 11 | Omaxe Ltd | @omaxeltd | Real estate | Full stack¹ | reel DZ1QP3pDYjF | Listed company: confirm scope and naming permission. **On hold (2026-11-14):** not shown publicly until naming permission, the services actually delivered, the agency relationship and media rights are confirmed (OD-08). The full record is kept and can be restored |
 | 6 | 12 | Nourished with Ruchika Chawla | @nourishedwithruchikachawla | Nutritionist | SMM, content strategy, reel production, website development | reel C3cf_qrPKwD | Website URL missing |
 | 7 | 13 | Bullzfy | @bullzfy | not stated | Full stack¹ | profile link | |
 | 8 | 14 | Elementum Education | @elementum.education | Education | Full stack¹ | reel DUNybRSEwqP | Handle read from phone mock-up |
@@ -73,12 +73,13 @@ Withheld from the public site until confirmed (nothing guessed):
 - **Handles only visible inside phone mock-ups** are hidden: Elementum Education, Syncfit, Neem & Clay, Cerise Clothing and
   the three fitness brands. The readings are kept in each record's internal note.
 - **ALT.F Coworking:** not published, because its service claim conflicts with the linked work.
+- **Omaxe Ltd:** held (2026-11-14) until public naming permission, the services Webly actually delivered, the agency relationship through which the work was delivered, and media rights are confirmed (owner decision OD-08). The record, slug, scope, handle, reel link and featured flag are all kept, so it can be restored. In a database that already holds the row it must also be unpublished in CRM → Portfolio.
 - **Fitness brands:** no reel link is shown, because the PDF reuses another brand's link. Industry is limited to what the name
   states.
 - **Bullzfy, Syncfit, Neem & Clay:** industry left blank, because the PDF does not state it.
 
 Still for the owner to confirm, all visible in CRM → Portfolio as "To verify":
-- naming permission for listed companies such as Omaxe;
+- naming permission for listed companies such as Omaxe, and for Omaxe also the services delivered, the agency relationship and media rights (held until then);
 - the template objective and direction lines;
 - website URLs for Nourished and Syncfit;
 - correct reel links for the fitness brands.

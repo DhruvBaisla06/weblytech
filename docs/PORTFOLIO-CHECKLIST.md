@@ -6,7 +6,7 @@ It adds no client facts: nothing here may be filled in by guessing. The source i
 owner's own approvals.
 
 **Current state (verified in this repository):** 19 client-work records in `src/content/projects.ts`, all derived from the
-PDF; **0 media items are approved**, so every project shows a typographic cover; one record (ALT.F Coworking) is held back
+PDF; **0 media items are approved**, so every project shows a typographic cover; two records (ALT.F Coworking and Omaxe Ltd) are held back
 and not shown publicly. Portfolio rules (never invent clients, results or media; show media only when approved; show
 results only with a verification source and period) are in `CLAUDE.md` and enforced by `tests/portfolio.test.ts`.
 
@@ -26,6 +26,7 @@ For each brand, the owner confirms:
 
 - [ ] **Everyday Fitness Faridabad, Fitfuel Fitness Faridabad, The Vault Fitness Combat:** the PDF reuses the World of Wellness & Skin reel link. Supply each brand's own link.
 - [ ] **ALT.F Coworking:** the service "Finance Software Development" conflicts with the linked reel. Confirm the actual scope, then publish.
+- [ ] **Omaxe Ltd (held):** confirm public naming permission, the services Webly actually delivered, the agency relationship (the work must not be shown as a direct engagement unless that is true), the ownership and producer of the linked reel, and media rights. Then remove the `hold` in `src/content/projects.ts` (and press Publish in CRM → Portfolio if a database holds the row). A database row that already exists is NOT changed by the code hold: unpublish it in CRM → Portfolio.
 - [ ] **Contact details:** decided (OD-02, OD-03): `contact@weblytech.in`, primary +91 80767 53004, secondary +91 93110 84846, Mon–Sat 10 AM–7 PM IST. Still to verify: the mailbox receives mail, Resend verifies `weblytech.in`, and CRM → Settings holds the same values in any seeded database.
 
 ## Site-level portfolio items

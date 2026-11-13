@@ -81,7 +81,11 @@ export type Project = {
   source: string | null;
   /** Anything still to confirm. Internal, never rendered publicly. */
   verificationNote: string | null;
-  /** Set when the source is contradictory: the record is imported as an unpublished draft and never shown publicly. */
+  /**
+   * Set when a record must not be shown yet: the source is contradictory, or a permission or fact is still to be confirmed.
+   * The record is imported as an unpublished draft and never shown publicly. The text is an internal note, never rendered.
+   * To restore a held record, remove this property (and, with a database, press Publish in CRM → Portfolio).
+   */
   hold?: string | null;
 };
 
@@ -200,6 +204,7 @@ const seeds: Seed[] = [
     featured: true,
     source: PDF(11),
     verificationNote: "Listed company: confirm the scope (e.g. a specific project or campaign) and permission to name it.",
+    hold: "Omaxe Ltd is held until public naming permission, the actual services delivered, the agency relationship and media rights are confirmed (owner decision OD-08).",
   },
   {
     slug: "nourished-with-ruchika-chawla",

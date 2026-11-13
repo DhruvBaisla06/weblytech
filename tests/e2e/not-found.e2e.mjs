@@ -9,7 +9,10 @@
  */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
-import { launchBrowser, newPage, startServer, VIEWPORTS } from "./helpers.mjs";
+import { launchBrowser, newPage, ROUTES, startServer, VIEWPORTS } from "./helpers.mjs";
+
+/** Projects that are held back from the public site: ALT.F (contradictory source) and Omaxe Ltd (permission and facts to confirm). */
+const HELD_SLUGS = ["alt-f-coworking", "omaxe-ltd"];
 
 let server;
 let browser;
@@ -65,9 +68,12 @@ describe("an unknown or held project slug, first request in this server's life",
     }
   });
 
-  it("the very first request for a held project returns HTTP 404, the same as an unknown slug", async () => {
-    const res = await fetch(`${server.baseUrl}/work/alt-f-coworking`);
-    assert.equal(res.status, 404);
+  it("the very first request for each held project returns HTTP 404, the same as an unknown slug", async () => {
+    for (const slug of HELD_SLUGS) {
+      const res = await fetch(`${server.baseUrl}/work/${slug}`);
+      assert.equal(res.status, 404, `${slug}: first request status`);
+      assert.match(await res.text(), /<meta name="robots" content="noindex"/, `${slug}: noindex`);
+    }
     const unknown = await fetch(`${server.baseUrl}/work/first-ever-held-compare`);
     assert.equal(unknown.status, 404);
   });
@@ -81,12 +87,14 @@ describe("an unknown or held project slug, first request in this server's life",
     });
   }
 
-  it("a held record looks exactly like an unknown slug", async () => {
-    const held = await visit(VIEWPORTS.desktop, "/work/alt-f-coworking");
-    const unknown = await visit(VIEWPORTS.desktop, "/work/never-seen-held-compare");
-    for (const k of ["mains", "headers", "footers", "heading", "noindex"]) assert.deepEqual(held[k], unknown[k], k);
-    assert.deepEqual(held.h1, unknown.h1);
-  });
+  for (const slug of HELD_SLUGS) {
+    it(`a held record (${slug}) looks exactly like an unknown slug`, async () => {
+      const held = await visit(VIEWPORTS.desktop, `/work/${slug}`);
+      const unknown = await visit(VIEWPORTS.desktop, "/work/never-seen-held-compare");
+      for (const k of ["mains", "headers", "footers", "heading", "noindex"]) assert.deepEqual(held[k], unknown[k], `${slug}: ${k}`);
+      assert.deepEqual(held.h1, unknown.h1);
+    });
+  }
 
   it("repeat requests return 404 with the same single-chrome page", async () => {
     await fetch(server.baseUrl + "/work/never-seen-repeat");
@@ -96,11 +104,34 @@ describe("an unknown or held project slug, first request in this server's life",
   });
 });
 
+describe("a held project is not named anywhere public", () => {
+  it("Omaxe does not appear on any public page, on the archive, or on any published project page", async () => {
+    const archive = await (await fetch(server.baseUrl + "/work")).text();
+    const projectPaths = [...new Set([...archive.matchAll(/href="(\/work\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
+    const paths = [...new Set([...ROUTES.map(([, path]) => path), "/work", "/services/content-studio", "/services/growth-lab", ...projectPaths])];
+    assert.ok(paths.length >= 25, `checked ${paths.length} pages`);
+    for (const path of paths) {
+      const res = await fetch(server.baseUrl + path);
+      assert.equal(res.status, 200, path);
+      assert.doesNotMatch(await res.text(), /omaxe/i, `${path} names Omaxe`);
+    }
+  });
+
+  it("is absent from the sitemap, and the archive lists exactly the 17 published projects", async () => {
+    assert.doesNotMatch(await (await fetch(server.baseUrl + "/sitemap.xml")).text(), /omaxe/i);
+    const archive = await (await fetch(server.baseUrl + "/work")).text();
+    const cards = new Set([...archive.matchAll(/href="(\/work\/[a-z0-9-]+)"/g)].map((m) => m[1]));
+    assert.equal(cards.size, 17, "the archive lists exactly the 17 published projects");
+  });
+});
+
 describe("other dynamic routes keep working", () => {
   it("every published project page returns 200 on its first request, with one h1", async () => {
     const archive = await (await fetch(server.baseUrl + "/work")).text();
     const hrefs = [...new Set([...archive.matchAll(/href="(\/work\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
-    assert.ok(hrefs.length >= 18, `found ${hrefs.length} project links`);
+    // 17 published projects: 19 records, minus ALT.F (held for a contradictory source) and Omaxe Ltd (held pending permission and facts).
+    assert.ok(hrefs.length >= 17, `found ${hrefs.length} project links`);
+    for (const slug of HELD_SLUGS) assert.ok(!hrefs.includes(`/work/${slug}`), `held project ${slug} is not linked from the archive`);
     for (const href of hrefs) {
       const res = await fetch(server.baseUrl + href);
       assert.equal(res.status, 200, href);

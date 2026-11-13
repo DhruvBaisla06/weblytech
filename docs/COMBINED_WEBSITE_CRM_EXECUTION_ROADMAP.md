@@ -22,7 +22,7 @@ The owner reviewed the first version of this roadmap and decided the four open c
 1. Access for **authorized Webly Tech staff only** (a named list).
 2. **No client invitations**: no real client user accounts and no client sign-in to the portal.
 3. **No public announcement.**
-4. **No public indexing**: the public site stays `noindex`, `robots.txt` stays `Disallow: /`, the sitemap stays empty.
+4. **No public indexing**: the public site stays `noindex, nofollow`, the sitemap stays empty, and `robots.txt` stays open (it does not block the site, so search engines can read the noindex tag; only `/api/` is excluded). Indexing is switched on only by `SITE_INDEXING=enabled`.
 
 **Owner-approved entry conditions (all must pass before pilot access is granted).** The measurable form below is derived from the plan's existing gates and is the proposed way to evidence each condition:
 
@@ -36,7 +36,7 @@ The owner reviewed the first version of this roadmap and decided the four open c
 | PG-6 | **Regression and isolation** | Shadow-mode permission disagreements zero; existing CRM features regression-free; the isolation tests defined for 1.1 pass. | Plan 1.7 |
 | PG-7 | **Production infrastructure resolved** | **U5 (managed PostgreSQL) and U9 (hosting) decided and provisioned before 1.7 starts.** | Plan 1.7 |
 | PG-8 | **Access limited** | Only the named staff accounts exist; client-audience sign-in disabled and verified by a test. | OC-1 |
-| PG-9 | **Not public** | `noindex` headers and meta, `Disallow: /`, empty sitemap, no public links to the CRM verified on the live host. | OC-1 |
+| PG-9 | **Not public** | `noindex, nofollow` meta, `robots.txt` open but with no sitemap or host, empty sitemap, no public links to the CRM verified on the live host. | OC-1 |
 
 ### 0.2 Private staging preview of the website (OC-2)
 
@@ -51,7 +51,7 @@ The owner reviewed the first version of this roadmap and decided the four open c
 | ID | Check |
 |---|---|
 | PV-1 | Every route, including static assets, returns an authentication challenge until the password is accepted. |
-| PV-2 | `noindex, nofollow` in the meta robots tag **and** the response header; `robots.txt` is `Disallow: /`; sitemap empty. |
+| PV-2 | `noindex, nofollow` in the meta robots tag **and** the response header; `robots.txt` does not block the site and lists no sitemap; sitemap empty. |
 | PV-3 | The preview uses its own environment: no production `DATABASE_URL`, no production `RESEND_API_KEY`, no production storage keys (reviewed against the host's configuration). |
 | PV-4 | The inquiry form runs in demo mode or against a test-only inbox; no real prospect data is accepted or stored. |
 | PV-5 | `/crm` and any portal route are not reachable on the preview (blocked or behind the same password). |

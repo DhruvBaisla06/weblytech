@@ -28,7 +28,8 @@ In Vercel, add each variable with the scope shown. **Never** give preview and pr
 | `INQUIRY_EMAIL_FROM` | leave empty | `Webly Tech <hello@mail.<verified-domain>>` | same verified domain |
 | `INQUIRY_EMAIL_TO` | leave empty | **your own** test inbox (not the team inbox) | the real team inbox, or set it in CRM → Settings |
 | `CRON_SECRET` | leave empty | random, 32+ characters (`openssl rand -hex 32`) | a **different** random value |
-| `NEXT_PUBLIC_SITE_URL` | leave empty | **leave empty** (previews are `noindex`; email links use the preview's own URL) | `https://www.weblytech.in`, **only after the domain is approved and connected** |
+| `NEXT_PUBLIC_SITE_URL` | leave empty | **leave empty** (previews are `noindex`; email links use the preview's own URL) | `https://www.weblytech.in` (approved, OD-01) |
+| `SITE_INDEXING` | leave empty | **never set** (previews are never indexed) | **leave empty until the owner authorises launch**, then `enabled` |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | optional | optional | the confirmed, monitored inbox |
 | `STORAGE_*` | optional | optional | optional |
 | `RESEND_API_BASE` | testing only (local mock) | **never set** (ignored on Vercel) | **never set** |

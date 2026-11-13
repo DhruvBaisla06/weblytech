@@ -3,6 +3,9 @@
  * injection) and renders reliably in every client. Copy makes no promises about
  * response times, prices or outcomes.
  */
+import { businessHours } from "@/content/site";
+import { orderPhones } from "@/lib/contact";
+
 export type LeadForEmail = {
   reference: string;
   name: string;
@@ -66,7 +69,7 @@ export function agencyNotification(l: LeadForEmail, opts: { crmUrl: string | nul
 
 export function prospectConfirmation(l: LeadForEmail, contact: { email: string | null; phones: string[] }) {
   const subject = `We received your project brief (${l.reference})`;
-  const reach = [contact.email, ...contact.phones].filter(Boolean).join(" · ");
+  const reach = [contact.email, ...orderPhones(contact.phones)].filter(Boolean).join(" · ");
   const text = [
     `Hi ${oneLine(l.name, 60).split(" ")[0]},`,
     "",
@@ -79,7 +82,7 @@ export function prospectConfirmation(l: LeadForEmail, contact: { email: string |
     "",
     "Our team reads every brief and will reply personally using the contact details you provided.",
     "If you need to add anything, simply reply to this email.",
-    ...(reach ? ["", `You can also reach us at ${reach}.`] : []),
+    ...(reach ? ["", `You can also reach us at ${reach} (${businessHours.label}).`] : []),
     "",
     "Webly Tech",
     "",

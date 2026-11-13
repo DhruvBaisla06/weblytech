@@ -1,0 +1,117 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { ContactDetails } from "@/components/contact/ContactDetails";
+import { businessHours, contactDefaults, phoneDirectory } from "@/content/site";
+import { orderPhones, phoneRole, primaryPhone, telHref, whatsappHref } from "@/lib/contact";
+import { prospectConfirmation, type LeadForEmail } from "@/lib/server/email/templates";
+
+const PRIMARY = "+91 80767 53004";
+const SECONDARY = "+91 93110 84846";
+
+describe("contact defaults (OD-02, OD-03)", () => {
+  it("publishes contact@weblytech.in and not the old webly.in address", () => {
+    expect(contactDefaults.email).toBe("contact@weblytech.in");
+    expect(JSON.stringify({ contactDefaults, phoneDirectory, businessHours })).not.toMatch(/webly\.in/);
+  });
+
+  it("lists the primary number first, then the secondary", () => {
+    expect(contactDefaults.phones).toEqual([PRIMARY, SECONDARY]);
+    expect(phoneDirectory.map((p) => p.role)).toEqual(["Primary", "Secondary"]);
+  });
+
+  it("states the confirmed business hours", () => {
+    expect(businessHours.label).toBe("Monday–Saturday, 10 AM–7 PM IST");
+  });
+
+  it("keeps the canonical website address", () => {
+    expect(contactDefaults.website).toBe("https://www.weblytech.in");
+  });
+});
+
+describe("phone helpers", () => {
+  it("builds tel: links with digits and a leading plus only", () => {
+    expect(telHref(PRIMARY)).toBe("tel:+918076753004");
+    expect(telHref(SECONDARY)).toBe("tel:+919311084846");
+  });
+
+  it("builds WhatsApp links as https://wa.me/<digits> for both confirmed numbers", () => {
+    expect(whatsappHref(PRIMARY)).toBe("https://wa.me/918076753004");
+    expect(whatsappHref(SECONDARY)).toBe("https://wa.me/919311084846");
+    expect(whatsappHref("+918076753004")).toBe("https://wa.me/918076753004");
+  });
+
+  it("never invents a WhatsApp link or a role for a number the owner did not confirm", () => {
+    expect(whatsappHref("+91 98765 43210")).toBeNull();
+    expect(phoneRole("+91 98765 43210")).toBeNull();
+    expect(whatsappHref("not a number")).toBeNull();
+  });
+
+  it("matches roles by number, not by position or formatting", () => {
+    expect(phoneRole("+918076753004")).toBe("Primary");
+    expect(phoneRole("91 93110 84846")).toBe("Secondary");
+  });
+
+  it("puts the primary first even if CRM Settings still holds the old order, without changing the input", () => {
+    const stale = [SECONDARY, PRIMARY] as const;
+    expect(orderPhones(stale)).toEqual([PRIMARY, SECONDARY]);
+    expect(stale).toEqual([SECONDARY, PRIMARY]);
+    expect(primaryPhone(stale)).toBe(PRIMARY);
+    expect(orderPhones([SECONDARY, "+91 98765 43210", PRIMARY])).toEqual([PRIMARY, SECONDARY, "+91 98765 43210"]);
+    expect(primaryPhone([])).toBeNull();
+  });
+});
+
+describe("<ContactDetails> markup (footer and contact page)", () => {
+  const html = renderToStaticMarkup(createElement(ContactDetails, { email: "contact@weblytech.in", phones: [SECONDARY, PRIMARY] }));
+
+  it("links the email with mailto:", () => {
+    expect(html).toContain('href="mailto:contact@weblytech.in"');
+    expect(html).toContain(">contact@weblytech.in</a>");
+  });
+
+  it("shows both numbers, primary first, each labelled and with a tel: link", () => {
+    expect(html.indexOf("Primary phone")).toBeGreaterThan(-1);
+    expect(html.indexOf("Primary phone")).toBeLessThan(html.indexOf("Secondary phone"));
+    expect(html.indexOf(PRIMARY)).toBeLessThan(html.indexOf(SECONDARY));
+    expect(html).toContain('href="tel:+918076753004"');
+    expect(html).toContain('href="tel:+919311084846"');
+  });
+
+  it("adds WhatsApp links that open in a new tab safely and say so in their accessible name", () => {
+    for (const d of ["918076753004", "919311084846"]) {
+      const a = new RegExp(`<a href="https://wa\\.me/${d}"[^>]*>`).exec(html)?.[0] ?? "";
+      expect(a, d).toContain('target="_blank"');
+      expect(a).toContain('rel="noopener noreferrer"');
+      expect(a).toMatch(/aria-label="WhatsApp \+91 [\d ]+ \(opens in a new tab\)"/);
+    }
+  });
+
+  it("keeps the visible text inside every accessible name and the business hours visible", () => {
+    expect(html).toContain('aria-label="Call primary number +91 80767 53004"');
+    expect(html).toContain('aria-label="Call secondary number +91 93110 84846"');
+    expect(html).toContain("Monday–Saturday, 10 AM–7 PM IST");
+    expect(html.match(/class="tap-link /g)?.length).toBe(5);
+  });
+
+  it("omits the email row when no email is configured instead of showing a blank one", () => {
+    const none = renderToStaticMarkup(createElement(ContactDetails, { email: null, phones: [PRIMARY] }));
+    expect(none).not.toContain("mailto:");
+    expect(none).toContain("tel:+918076753004");
+  });
+});
+
+describe("confirmation email (prospect)", () => {
+  const lead = { reference: "WT-TEST-1", name: "Test Person", email: "tester@example.invalid", phone: null, company: null, contactMethod: null, departments: ["growth"], services: [], businessType: null, goal: null, budget: null, timeline: null, description: "x", existingUrl: null, summary: null, sourcePath: null, utmSource: null, utmCampaign: null, createdAt: new Date("2026-01-01T00:00:00Z"), submissionCount: 1 } as unknown as LeadForEmail;
+
+  it("names the new email, both numbers (primary first) and the hours, and never the old address", () => {
+    const { text } = prospectConfirmation(lead, { email: "contact@weblytech.in", phones: [SECONDARY, PRIMARY] });
+    expect(text).toContain(`You can also reach us at contact@weblytech.in · ${PRIMARY} · ${SECONDARY} (Monday–Saturday, 10 AM–7 PM IST).`);
+    expect(text).not.toContain("webly.in");
+  });
+
+  it("leaves the contact line out when there is nothing to show", () => {
+    const { text } = prospectConfirmation(lead, { email: null, phones: [] });
+    expect(text).not.toContain("You can also reach us");
+  });
+});

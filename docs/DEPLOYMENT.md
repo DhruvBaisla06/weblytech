@@ -34,8 +34,9 @@ All variables are listed with comments in `.env.example`. Only variables startin
 
 | Variable | Required? | Purpose |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | **Yes, in production** | Canonical origin for canonical tags, Open Graph, sitemap and robots. Example: `https://www.your-domain.example` |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | Recommended | Public inbox shown in the footer, privacy notice and demo-mode message |
+| `NEXT_PUBLIC_SITE_URL` | **Yes, in production** | Canonical origin for canonical tags, Open Graph, sitemap and robots. Approved value: `https://www.weblytech.in`. Required for indexing: Vercel's automatic URL is not accepted |
+| `SITE_INDEXING` | **Leave unset until launch is authorised** | Search-engine launch switch. Only the exact value `enabled` allows indexing (with the production deployment and `NEXT_PUBLIC_SITE_URL`). See "Indexing gate" |
+| `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONES` | Leave unset | Overrides for the published contact details. The confirmed defaults are in `src/content/site.ts`; CRM → Settings can change them. See "Contact details and CRM Settings" |
 | `RESEND_API_KEY`, `INQUIRY_EMAIL_TO`, `INQUIRY_EMAIL_FROM` | One delivery channel is needed to receive inquiries | Email delivery through Resend |
 | `INQUIRY_WEBHOOK_URL`, `INQUIRY_WEBHOOK_SECRET` | As above | CRM or automation webhook, HMAC-signed |
 | `INQUIRY_ALLOWED_ORIGINS` | Optional | Extra origins allowed to post inquiries, e.g. a staging domain |
@@ -69,7 +70,7 @@ These steps need your Vercel account. Nothing has been deployed, and no domain h
    Under **Settings → Environment Variables**, add the variables from section 3. Use the **Production** scope for real
    credentials. Preview deployments can use a test inbox or webhook.
 4. Under **Settings → General → Node.js Version**, choose 22.x or newer.
-5. Deploy. Previews are automatically `noindex`: `robots.txt` blocks everything unless `VERCEL_ENV=production`.
+5. Deploy. Previews are automatically `noindex, nofollow` with an empty sitemap (indexing is never enabled outside production). Protect a shared preview with a password, because `noindex` only asks crawlers not to index it.
 6. Connect the domain (see "Configuring the domain" below), then redeploy.
 7. `vercel.json` schedules two **daily** cron routes (`/api/cron/outbox`, `/api/cron/digest`), authenticated by `CRON_SECRET`.
    The CRM plan moves time-critical scheduling to a separately deployed worker; these routes then remain as a manual trigger.
@@ -81,27 +82,77 @@ password-protected by default; the protection mechanism is chosen and verified d
 
 ### Configuring the domain
 
-No domain has been chosen or registered. The canonical origin comes from **one** variable, `NEXT_PUBLIC_SITE_URL`,
-read in `src/lib/seo.ts`. It is used for canonical tags, Open Graph and Twitter URLs, `metadataBase`, `sitemap.xml`,
-`robots.txt` and the inquiry same-origin check.
+The owner approved **`https://www.weblytech.in`** as the canonical address (OD-01), with the apex `weblytech.in` redirecting to it.
+The canonical origin comes from **one** variable, `NEXT_PUBLIC_SITE_URL`, read in `src/lib/seo.ts`. It is used for canonical tags,
+Open Graph and Twitter URLs, `metadataBase`, `sitemap.xml`, `robots.txt` and the inquiry same-origin check.
 
-1. Buy or choose the domain at a registrar. This is a paid step, so it is your decision.
-2. In Vercel, open **Settings → Domains** and add both the apex domain and `www`. Choose one as primary and redirect
-   the other. Create the DNS records Vercel shows at your registrar.
-3. In **Settings → Environment Variables**, set `NEXT_PUBLIC_SITE_URL=https://www.<your-domain>` (or the apex domain
-   if that is primary). Use the **Production** scope only. It must be an absolute `https://` URL; the build fails on
-   an invalid value. `NEXT_PUBLIC_*` values are inlined at build time, so **redeploy** after changing it.
-4. Verify that `/robots.txt` and `/sitemap.xml` show the domain, as in the checklist in section 6.
+1. In Vercel, open **Settings → Domains** and make sure both `www.weblytech.in` and `weblytech.in` are added to the project. Create the DNS records Vercel shows at the DNS host.
+2. In **Settings → Environment Variables**, set `NEXT_PUBLIC_SITE_URL=https://www.weblytech.in`, **Production** scope only. It must be an absolute `https://` URL; the build fails on an invalid value. `NEXT_PUBLIC_*` values are inlined at build time, so **redeploy** after changing it.
+3. Set up the apex redirect (next section).
+4. Verify with the checklist in section 6. Setting the domain does **not** make the site indexable (see "Indexing gate").
 
-How the site behaves before then:
+#### Redirect from `weblytech.in` to `www.weblytech.in`
+
+Do this in **Vercel Domains, not in application code**. A host-level redirect cannot loop with the app, while a second redirect in `next.config.ts`
+pointing the other way could.
+
+1. **Settings → Domains → `weblytech.in` → Edit**, choose **Redirect to Another Domain**, target `www.weblytech.in`, status **308 Permanent Redirect**.
+2. Leave `www.weblytech.in` as the domain that serves the project (no redirect on it).
+3. Check, from any terminal (the first two lines must show a 308 and `Location: https://www.weblytech.in/...`, and the last must be 200 with no further redirect):
+   ```bash
+   curl -sI http://weblytech.in/about | head -5
+   curl -sI https://weblytech.in/about | head -5
+   curl -sI https://www.weblytech.in/about | head -5
+   ```
+4. Observed on 2026-11-12, before any change: `https://weblytech.in/` answered **307 (temporary)** to `https://www.weblytech.in/`, and `http://weblytech.in/` answered 308 to
+   `https://weblytech.in/` (a two-step chain). Changing the 307 to a 308 and keeping the single hop is the fix. The apex also had three A records, two of them outside
+   Vercel's documented addresses; the DNS administrator should confirm they are intended.
+
+How the site decides whether to be indexed:
 
 | Situation | Canonical origin | Indexing |
 |---|---|---|
-| Vercel production, no `NEXT_PUBLIC_SITE_URL` | The project's `*.vercel.app` production URL | Allowed |
-| Vercel preview deployments | As above | **Blocked** (`noindex` and `Disallow: /`) |
-| Any other host without `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000`, with a build warning | **Blocked**, so a localhost canonical is never published |
-| `NEXT_PUBLIC_SITE_URL` set, production | That domain | Allowed |
+| `SITE_INDEXING` not `enabled` (the default), any host, including Vercel production with the domain set | As configured | **Not indexed**: `noindex, nofollow` on every page, empty sitemap, no sitemap or host in `robots.txt`. Crawling stays allowed so search engines can read the tag |
+| Vercel preview deployments, even with everything else set | As configured | **Not indexed** (same as above) |
+| `SITE_INDEXING=enabled`, production, but no `NEXT_PUBLIC_SITE_URL` (only Vercel's automatic URL, or the localhost fallback) | `*.vercel.app` or `http://localhost:3000` | **Not indexed** (the domain must be explicit) |
+| `SITE_INDEXING=enabled`, production, `NEXT_PUBLIC_SITE_URL` set | That domain | Allowed |
 
+### Indexing gate
+
+The owner has **not** authorised public launch. Indexing is a deliberate, separate switch, not a side effect of setting the domain.
+
+- **Variable:** `SITE_INDEXING`. Default: unset, which means OFF everywhere, including Vercel production. The only value that turns it on is `enabled` (surrounding spaces and capitals are ignored). `true`, `1`, `yes` and any other value keep it off.
+- **One decision, three outputs** (`indexingStatus()` in `src/lib/seo.ts`): the robots meta tag, `robots.txt` and `sitemap.xml` all follow it, so they cannot contradict each other.
+  OFF gives `noindex, nofollow` on every page and an empty sitemap, with `robots.txt` allowing crawling (`Allow: /`, only `/api/` excluded) and advertising no sitemap or host. ON gives `index, follow`, the same crawl rules, plus the sitemap and the canonical host.
+- **Build time:** robots and metadata are fixed when the site is built, so changing the variable needs a **redeploy**.
+- **To authorise launch (owner decision, later):** in Vercel set `SITE_INDEXING=enabled` for **Production only** (never Preview), confirm `NEXT_PUBLIC_SITE_URL=https://www.weblytech.in`, redeploy, then check `view-source:` on a page for `<meta name="robots" content="index, follow">`, plus `/robots.txt` and `/sitemap.xml`.
+- **Nothing here switches the live site.** The website currently served at `www.weblytech.in` was built **before** this gate existed. When last observed (2026-11-12) it served `index, follow`, an `Allow: /` robots.txt and a 26-URL sitemap, with the old About page and the old footer email. It stays live and indexable until a build that contains this gate is deployed.
+- **Why `robots.txt` does not block the site.** The live site is already indexed. For search engines to drop it, they must be able to fetch each page and read its `noindex, nofollow` tag. A `Disallow: /` rule would hide that tag, so already-indexed pages could linger as bare links. `robots.txt` therefore stays open (only `/api/` is excluded) and carries no sitemap or host while indexing is off.
+- **Removal from search results is not immediate.** It depends on each search engine recrawling the pages, which can take days or weeks and is outside this project's control. Do not describe the site as "de-indexed" until the search engines show it. The owner may speed this up with the search engines' own removal tools (for example Google Search Console), which needs the owner's account and is not done here.
+### Contact details and CRM Settings
+
+Published contact details are resolved in this order (`src/lib/server/settings.ts`): `NEXT_PUBLIC_CONTACT_EMAIL` / `NEXT_PUBLIC_CONTACT_PHONES` (environment), then **CRM → Settings (database)**, then the defaults in `src/content/site.ts`.
+
+The defaults now hold the approved details (OD-02, OD-03): `contact@weblytech.in`; primary **+91 80767 53004**; secondary **+91 93110 84846**; both on WhatsApp; Monday–Saturday, 10 AM–7 PM IST.
+The footer, the contact page, the "not sent" message, the privacy notice and the confirmation email all read the same resolved values. Labels (Primary, Secondary) and WhatsApp links are looked up by number, so a reordered list is never mislabelled.
+
+**Changing the defaults does not update an existing database.** The seed only creates the settings row if it is missing (`prisma/seed.ts`), so any database seeded earlier (including a local development database) still holds `contact@webly.in` and the old phone order until it is edited.
+**Owner action, in each environment that has a database:** sign in to the CRM as an admin, open **Settings**, and set the contact email to `contact@weblytech.in`, the phones to `+91 80767 53004, +91 93110 84846`, and the notification inbox to `contact@weblytech.in`; save. Also make sure no `NEXT_PUBLIC_CONTACT_*` variable still holds an old value.
+Business hours are a code constant (`businessHours` in `src/content/site.ts`), not a CRM setting, because that would need a database schema change.
+
+### Email for contact@weblytech.in
+
+**Status: documented only. Nothing below has been configured, verified or tested, and no email has ever been sent from this project.** Do not tell anyone that delivery works until `npm run inquiry:test` succeeds **and** the message is seen in the inbox.
+
+- **How email is sent.** The application sends through the **Resend HTTPS API**, not SMTP. There are no SMTP host, port, user or password settings, and none should be invented. (Using Google SMTP instead would be new code.)
+- **Variables (names only; never commit values):** `RESEND_API_KEY` (secret, starts with `re_`), `INQUIRY_EMAIL_FROM`, `INQUIRY_EMAIL_TO`, `DATABASE_URL` (so leads are stored and the retry outbox works), `CRON_SECRET` (32+ random characters; protects the daily retry route).
+- **Approved recipient:** `INQUIRY_EMAIL_TO=contact@weblytech.in`, or set the same address as the notification inbox in CRM → Settings.
+- **Proposed sender:** `INQUIRY_EMAIL_FROM="Webly Tech <contact@weblytech.in>"`. This is a proposal and is **conditional on Resend showing `weblytech.in` as Verified**. Until then, no sender on that domain will deliver.
+- **Verifying the domain.** In the Resend dashboard add `weblytech.in`. Resend then shows the exact DNS records to publish (SPF and DKIM). Copy them exactly from the dashboard; they are not in this repository and must not be guessed. Wait until Resend reports Verified.
+- **DMARC.** Publish a `_dmarc` TXT record for `weblytech.in`. Start in monitoring mode and choose the report address; the policy and address are the owner's decision.
+- **Existing mail DNS: do not break it.** On 2026-11-12 public DNS showed `weblytech.in` MX pointing at Google (`smtp.google.com`), and no SPF or DMARC TXT record at the apex. Do not change or remove the MX records. SPF must remain a **single** record that covers every sender (Google and Resend); how Resend's return-path is arranged is shown in its dashboard. This repository does not change any mail DNS.
+- **`webly.in`.** Ownership is **unknown**. The site no longer publishes `contact@webly.in`, no forwarding has been created, and nothing here claims the old address receives mail. Public DNS on 2026-11-12 showed `webly.in` with MX `localhost` and SPF `-all`, which means it does not accept mail, so anything printed with that address (such as the old PDF) goes nowhere. The owner must confirm ownership and decide how to handle it.
+- **Test (after the above).** `npm run inquiry:test -- https://www.weblytech.in <an inbox you control>` against a Preview first. Success means the server answered `delivered: true`; then confirm the notification arrived at `contact@weblytech.in` and that the shared inbox is actually being read.
 ### Verifying inquiry delivery on a live deployment
 After setting the delivery variables (section 3), send a clearly labelled test brief:
 

@@ -78,9 +78,10 @@ shows these amber "to be confirmed" flags, because the information was **not sup
 
 Further gaps found in this review (not yet flagged on the page; decide with your adviser):
 
-1. **Privacy contact that is actually monitored.** The notice currently tells visitors to email `contact@webly.in`
-   (from the PDF). The PDF's website is `weblytech.in`, so confirm that inbox exists and is read; a privacy request
-   sent to a dead inbox is a compliance failure. Set `NEXT_PUBLIC_CONTACT_EMAIL` or CRM → Settings once confirmed.
+1. **Privacy contact that is actually monitored.** The notice now tells visitors to email `contact@weblytech.in` (the owner-approved,
+   shared-monitored address, OD-02; it reads the same resolved contact as the footer). Before launch, send a test message and confirm it
+   arrives and is read: a privacy request sent to a dead inbox is a compliance failure. A database seeded earlier may still hold the old
+   address, so update CRM → Settings (`docs/DEPLOYMENT.md`, "Contact details and CRM Settings").
 2. **Named person for privacy questions or grievances.** Indian law (DPDP Act 2023 and its rules) and GDPR, where it
    applies, expect a contact who can answer data questions. Whether a named officer is required depends on your
    classification. Confirm with counsel.

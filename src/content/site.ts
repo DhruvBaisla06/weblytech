@@ -25,13 +25,32 @@ export const site = {
 } as const;
 
 /**
- * Contact details as printed in "Webly Tech Portfolio.pdf" (page 30). Used as defaults;
- * NEXT_PUBLIC_CONTACT_EMAIL / NEXT_PUBLIC_CONTACT_PHONES and CRM → Settings override them.
- * NOTE: the PDF lists the email domain webly.in but the website weblytech.in; confirm which inbox is monitored.
+ * Published phone numbers, in display order. Roles, hours and WhatsApp support were confirmed by the owner (OD-03).
+ * Roles and WhatsApp support are looked up by NUMBER, not by position, so a list that CRM Settings has reordered (or
+ * that still holds the old order) is never mislabelled. A number that is not listed here gets no label and no WhatsApp link.
+ */
+export const phoneDirectory = [
+  { number: "+91 80767 53004", role: "Primary", whatsapp: true },
+  { number: "+91 93110 84846", role: "Secondary", whatsapp: true },
+] as const;
+
+/** Business hours (OD-03). One line, reused by the footer, the contact page, the not-sent message and the confirmation email. */
+export const businessHours = {
+  days: "Monday–Saturday",
+  time: "10 AM–7 PM",
+  timezone: "IST",
+  label: "Monday–Saturday, 10 AM–7 PM IST",
+} as const;
+
+/**
+ * Contact defaults. Email (OD-02) and phones (OD-03) were confirmed by the owner. Precedence at run time:
+ * NEXT_PUBLIC_CONTACT_EMAIL / NEXT_PUBLIC_CONTACT_PHONES, then CRM → Settings (database), then these defaults.
+ * An existing database keeps its own values until CRM → Settings is updated (see docs/DEPLOYMENT.md, "Contact details and CRM Settings").
+ * contact@webly.in (printed in the old portfolio PDF) is NOT published: whether it receives mail is not established.
  */
 export const contactDefaults = {
-  email: "contact@webly.in",
-  phones: ["+91 93110 84846", "+91 80767 53004"],
+  email: "contact@weblytech.in",
+  phones: phoneDirectory.map((p) => p.number) as string[],
   website: "https://www.weblytech.in",
   instagram: null as string | null,
 } as const;

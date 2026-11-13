@@ -178,6 +178,13 @@ Verified with `npm run typecheck`, `npm run lint` (0 problems), `npm run build`,
 - Tests: 170 unit; 166 browser, all passing, no `todo` (the previous 120 still pass); Lighthouse accessibility 100 on 9 pages at desktop and mobile.
 - Remaining B6: T08 to T13 (owner decisions, About content, service claims, cross-browser, optional polish, mobile LCP). B6 about 88 percent.
 
+**B6 OD-01 to OD-03 implementation, application code only (2026-11-12; uncommitted; not pushed or deployed)**
+- Owner decisions applied in code: email `contact@weblytech.in`; phones primary +91 80767 53004 and secondary +91 93110 84846 (both WhatsApp); hours Monday–Saturday 10 AM–7 PM IST; canonical `https://www.weblytech.in`. New shared `ContactDetails` component (footer and `/contact`), `src/lib/contact.ts` helpers, roles and WhatsApp looked up by number, hours in the not-sent message, privacy notice and confirmation email.
+- Indexing gate: `SITE_INDEXING` (default off, only `enabled` turns it on) plus an explicit `NEXT_PUBLIC_SITE_URL` and the production deployment. One decision (`indexingStatus()`) drives the robots meta tag, `robots.txt` and the sitemap. Owner correction: with indexing off, `robots.txt` does NOT block the site (`Allow: /`, only `/api/` excluded, no sitemap or host) so search engines can recrawl and read the `noindex, nofollow` tag on the already-indexed site; removal from results depends on their recrawling and is not immediate. Checked with real production builds: switch absent gives noindex, nofollow, open robots.txt, empty sitemap; only Vercel's automatic URL plus the switch stays off; domain plus switch gives index, follow, the sitemap and host, and a 26-URL sitemap on `www.weblytech.in`.
+- **The deployed site is unchanged.** `www.weblytech.in` was served on 2026-11-12 as an older build that is indexable. It stays that way until a build containing this gate is deployed.
+- Not done, owner or administrator actions: apex redirect to a 308 in Vercel Domains; Resend verification of `weblytech.in` (SPF, DKIM, DMARC); `webly.in` ownership; CRM → Settings update in any seeded database; Vercel environment variables. See `docs/DEPLOYMENT.md`.
+- Tests: 203 unit (was 181); 206 browser across 13 suites, all passing (new: `contact-details` 9, `indexing` 12; `contact` fallback test extended).
+
 ## Remaining work
 
 1. Production database + first admin; Resend domain + live delivery test; domain + `NEXT_PUBLIC_SITE_URL` (see PRODUCTION-READINESS).

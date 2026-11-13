@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { site } from "@/content/site";
-import { isIndexable, siteUrl } from "@/lib/seo";
+import { robotsDirective, siteUrl } from "@/lib/seo";
 import { PreferencesProvider } from "@/lib/preferences";
 import "./globals.css";
 
@@ -11,8 +11,8 @@ const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["lati
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
   applicationName: site.name,
-  // Indexed only on the production deployment with a real canonical domain configured.
-  robots: isIndexable() ? { index: true, follow: true } : { index: false, follow: false },
+  // noindex, nofollow unless the owner has enabled indexing (SITE_INDEXING=enabled) on the production deployment with an explicit domain.
+  robots: robotsDirective(),
   title: {
     default: `${site.name} | ${site.tagline}`,
     template: `%s | ${site.name}`,

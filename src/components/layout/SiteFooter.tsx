@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PrivacySettingsButton } from "@/components/analytics/PrivacySettingsButton";
+import { ContactDetails } from "@/components/contact/ContactDetails";
 import { footerNav, site } from "@/content/site";
 import { Arrow, LinkButton } from "@/components/ui/button";
 import { Container } from "@/components/ui/layout";
@@ -38,21 +39,7 @@ export async function SiteFooter() {
         ))}
         <div>
           <p className="eyebrow text-cream-100/55">Contact</p>
-          <ul className="mt-5 space-y-3.5 text-[0.95rem] text-cream-100/80">
-            {contact.contactEmail && (
-              <li>
-                <a href={`mailto:${contact.contactEmail}`} className="tap-link transition-colors hover:text-white">
-                  {contact.contactEmail}
-                </a>
-              </li>
-            )}
-            {contact.phones.map((ph) => (
-              <li key={ph}>
-                <a href={`tel:${ph.replace(/[^\d+]/g, "")}`} className="tap-link transition-colors hover:text-white">
-                  {ph}
-                </a>
-              </li>
-            ))}
+          <ContactDetails email={contact.contactEmail} phones={contact.phones} className="mt-5 space-y-4 text-[0.95rem] text-cream-100/80">
             {contact.instagramUrl && (
               <li>
                 <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className="tap-link transition-colors hover:text-white">
@@ -61,7 +48,7 @@ export async function SiteFooter() {
               </li>
             )}
             {contact.address && <li className="text-sm text-cream-100/60">{contact.address}</li>}
-          </ul>
+          </ContactDetails>
         </div>
       </Container>
       <Container className="flex flex-col gap-3 border-t border-white/10 py-6 text-xs text-cream-100/55 sm:flex-row sm:items-center sm:justify-between">

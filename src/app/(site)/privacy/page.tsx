@@ -4,7 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Container, PageHeader } from "@/components/ui/layout";
 import { Badge } from "@/components/ui/section";
-import { contactDefaults, site } from "@/content/site";
+import { site } from "@/content/site";
+import { getSettings } from "@/lib/server/settings";
 
 export const metadata: Metadata = pageMetadata({
   title: "Privacy notice",
@@ -24,9 +25,8 @@ function ToConfirm({ children }: { children: ReactNode }) {
  * tags, chat, ad pixels, a newsletter…). Data inventory: docs/PRIVACY-DATA-INVENTORY.md.
  */
 const { legal } = site;
-/** Public contact address (environment variable, else the address in the company portfolio PDF). */
-const privacyEmail = site.contactEmail ?? contactDefaults.email;
-const sections: { title: string; body: ReactNode }[] = [
+/** The notice is built from the resolved contact email (same source as the footer: environment, CRM Settings, defaults). */
+const buildSections = (privacyEmail: string | null): { title: string; body: ReactNode }[] => [
   {
     title: "Who is responsible for your information",
     body: (
@@ -164,7 +164,9 @@ const sections: { title: string; body: ReactNode }[] = [
   },
 ];
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { contactEmail } = await getSettings();
+  const sections = buildSections(contactEmail);
   return (
     <>
       <PageHeader id="privacy-title" eyebrow="Privacy" title="How we handle your information." intro="Plain language, describing what this website actually does.">

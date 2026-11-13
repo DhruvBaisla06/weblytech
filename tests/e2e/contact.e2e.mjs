@@ -164,6 +164,13 @@ describe("outcomes", () => {
         assert.match(text, /demonstration mode/);
         assert.doesNotMatch(text, /Thank you\. Your brief is with us/);
         assert.ok((await page.locator('main a[href^="mailto:"]').count()) >= 1, "offers the real contact email as the fallback");
+        // OD-02 / OD-03: the fallback names the confirmed email, the PRIMARY phone and the business hours.
+        const fb = page.locator("main [role=status]");
+        assert.equal(await fb.locator('a[href="mailto:contact@weblytech.in"]').count(), 1, "confirmed email, as a mailto link");
+        assert.equal(await fb.locator('a[href="tel:+918076753004"]').count(), 1, "primary phone, as a tel link");
+        assert.match(text, /primary number/);
+        assert.match(text, /Monday–Saturday, 10 AM–7 PM IST/);
+        assert.doesNotMatch(text, /webly\.in/, "the old address is not offered");
       } finally {
         await ctx.close();
       }

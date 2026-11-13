@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ContactDetails } from "@/components/contact/ContactDetails";
 import { ProjectConfigurator } from "@/components/contact/ProjectConfigurator";
 import { Container } from "@/components/ui/layout";
 import { Eyebrow } from "@/components/ui/section";
+import { businessHours } from "@/content/site";
+import { primaryPhone } from "@/lib/contact";
+import { getSettings } from "@/lib/server/settings";
 
 export const metadata: Metadata = pageMetadata({ title: "Start a project", path: "/contact", description: "Tell Webly Tech about your website, app, content or growth project in a short guided brief." });
 
@@ -23,7 +27,9 @@ const expectations = [
   "Proposals include scope, timeline, team and cost. No guaranteed outcomes, just a clear plan.",
 ];
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  // Same source as the footer: environment, then CRM Settings, then the defaults in content/site.ts.
+  const contact = await getSettings();
   return (
     <section aria-labelledby="contact-title" className="pt-[calc(var(--header-h)+3.5rem)] pb-24 sm:pt-[calc(var(--header-h)+5rem)]">
       <Container className="grid gap-14 lg:grid-cols-[1fr_1.6fr]">
@@ -43,6 +49,12 @@ export default function ContactPage() {
           ))}
         </ul>
         <div className="mt-12 rounded-card border border-white/10 p-5">
+          <h2 id="contact-direct" className="eyebrow text-cream-100/50">
+            Prefer to talk? Reach us directly
+          </h2>
+          <ContactDetails email={contact.contactEmail} phones={contact.phones} className="mt-4 space-y-4 text-sm text-cream-100/80" />
+        </div>
+        <div className="mt-6 rounded-card border border-white/10 p-5">
           <h2 className="eyebrow text-cream-100/50">Your privacy</h2>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-cream-100/70">
             <li>We collect only what you enter here, to reply to this inquiry.</li>
@@ -55,7 +67,7 @@ export default function ContactPage() {
         </div>
       </div>
       <Suspense fallback={<ConfiguratorFallback />}>
-        <ProjectConfigurator />
+        <ProjectConfigurator contact={{ email: contact.contactEmail, phone: primaryPhone(contact.phones), hours: businessHours.label }} />
       </Suspense>
       </Container>
     </section>

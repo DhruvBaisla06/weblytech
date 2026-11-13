@@ -92,9 +92,12 @@ Largest-paint times of about 0.2–0.8 s were seen in an unthrottled headless de
 
 1. **Production database.** Create a managed PostgreSQL, set `DATABASE_URL`, run migrations and the seed, create the
    first admin (`docs/ENVIRONMENT_SETUP.md` §2). Until then the CRM is unavailable and inquiries fall back to direct delivery.
-2. **Email delivery.** Verify a sending domain in Resend, set `RESEND_API_KEY` and `INQUIRY_EMAIL_FROM`, set the
-   notification inbox, then run `npm run inquiry:test` against the live site. **No email has been sent for real yet.**
-3. **Domain.** Point `www.weblytech.in` (as printed in the PDF) at the deployment and set `NEXT_PUBLIC_SITE_URL`.
+2. **Email delivery.** Verify `weblytech.in` as a sending domain in Resend, set `RESEND_API_KEY` and `INQUIRY_EMAIL_FROM`
+   (proposed `contact@weblytech.in`), set the notification inbox (`contact@weblytech.in`), then run `npm run inquiry:test` against the live
+   site. **No email has been sent for real yet.** Details and the DNS requirements: `docs/DEPLOYMENT.md`, "Email for contact@weblytech.in".
+3. **Domain and launch authorisation.** The canonical address is `https://www.weblytech.in` (approved, OD-01). Set `NEXT_PUBLIC_SITE_URL`,
+   make the apex `weblytech.in` redirect to www with a permanent redirect in Vercel Domains, and keep `SITE_INDEXING` **unset** until the
+   owner authorises public launch (`docs/DEPLOYMENT.md`, "Indexing gate"). The currently deployed site was built before this gate existed.
 4. **Portfolio corrections and media.** Resolve the PDF inconsistencies and supply original media with approvals
    (`docs/PORTFOLIO_INVENTORY.md`).
 5. **Privacy notice.** Fill in `site.legal` and get a qualified legal review (`docs/PRIVACY-DATA-INVENTORY.md`).

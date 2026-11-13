@@ -19,11 +19,12 @@ into the CRM with `npm run db:seed` (or CRM → Portfolio → Import), and are t
 | Paid media (page 27) | Lead Generation, Brand Awareness, Creative Testing, Campaign Strategy. "Meta campaigns shaped by creative testing, clear objectives and brand-safe visual language. No vanity metrics." | Growth Lab |
 | Process (page 28) | Discover, Shoot, Create, Launch, Optimise, Scale | Available for process sections |
 | Why us (page 29) | Taste-led creative direction; Social systems, not random posts; Production built for consistency; Paid campaigns led by content; Luxury restraint with commercial clarity | About principles |
-| Contact (page 30) | contact@webly.in · +91 93110 84846 · +91 80767 53004 · www.weblytech.in | Footer, privacy, emails (`contactDefaults`) |
+| Contact (page 30) | contact@webly.in · +91 93110 84846 · +91 80767 53004 · www.weblytech.in (as printed; the owner has since confirmed different published details, see below) | Footer, contact page, privacy, emails (`contactDefaults`) |
 | Visual identity | Editorial serif headings (Playfair-like), pale blue `#f3f7fd`-style backgrounds, black text, bright blue accent, gradient blue "W" monogram | `DESIGN_SYSTEM.md` |
 
-**Inconsistency to confirm:** the email domain is `webly.in` but the website is `weblytech.in`. Confirm which inbox is
-monitored.
+**Decided by the owner (B6 OD-01 to OD-03):** website `https://www.weblytech.in`; public and notification email `contact@weblytech.in`;
+primary phone +91 80767 53004 and secondary +91 93110 84846 (both on WhatsApp); hours Monday–Saturday, 10 AM–7 PM IST. The `contact@webly.in`
+address printed in the PDF is no longer published: ownership of `webly.in` is not established and its public DNS does not accept mail.
 
 ## Client work (19 entries, all labelled "Client showcase" or listed under "Selected Brands")
 

@@ -26,7 +26,7 @@ For each brand, the owner confirms:
 
 - [ ] **Everyday Fitness Faridabad, Fitfuel Fitness Faridabad, The Vault Fitness Combat:** the PDF reuses the World of Wellness & Skin reel link. Supply each brand's own link.
 - [ ] **ALT.F Coworking:** the service "Finance Software Development" conflicts with the linked reel. Confirm the actual scope, then publish.
-- [ ] **Contact details:** the PDF prints `contact@webly.in` and `www.weblytech.in`. Confirm which inbox is monitored.
+- [ ] **Contact details:** decided (OD-02, OD-03): `contact@weblytech.in`, primary +91 80767 53004, secondary +91 93110 84846, Mon–Sat 10 AM–7 PM IST. Still to verify: the mailbox receives mail, Resend verifies `weblytech.in`, and CRM → Settings holds the same values in any seeded database.
 
 ## Site-level portfolio items
 

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { departments, type DepartmentId } from "@/content/departments";
-import { contactDefaults, site } from "@/content/site";
+import { businessHours, contactDefaults } from "@/content/site";
+import { phoneRole, primaryPhone, telHref } from "@/lib/contact";
 import { readAttribution } from "@/lib/attribution";
 import { track } from "@/lib/analytics";
 import {
@@ -104,7 +105,16 @@ function OptionCards({
  * Answers live in one state object, so going back and forth never loses
  * anything. Nothing is persisted to storage (personal data stays in memory).
  */
-export function ProjectConfigurator() {
+/**
+ * Contact details shown if the brief could not be sent. The /contact page passes the same resolved settings as the footer
+ * (environment, CRM Settings, defaults); the content defaults are only a fallback if a caller passes nothing.
+ */
+export type FallbackContact = { email: string | null; phone: string | null; hours: string };
+
+export function ProjectConfigurator({ contact }: { contact?: FallbackContact }) {
+  const fallbackEmail = contact ? contact.email : contactDefaults.email;
+  const fallbackPhone = contact ? contact.phone : primaryPhone(contactDefaults.phones);
+  const fallbackHours = contact?.hours ?? businessHours.label;
   const params = useSearchParams();
   const { reducedMotion } = usePreferences();
   const preset = params.get("service");
@@ -279,11 +289,26 @@ export function ProjectConfigurator() {
           <p className="mt-4 text-cream-100/75">
             This site is running in demonstration mode: no delivery channel is configured, so your brief was checked but not sent to anyone.
             {" "}
-            Please email{" "}
-            <a className="text-electric-300 underline" href={`mailto:${site.contactEmail ?? contactDefaults.email}`}>
-              {site.contactEmail ?? contactDefaults.email}
-            </a>{" "}
-            or call {contactDefaults.phones[0]} instead.
+            Please{" "}
+            {fallbackEmail && (
+              <>
+                email{" "}
+                <a className="text-electric-300 underline" href={`mailto:${fallbackEmail}`}>
+                  {fallbackEmail}
+                </a>
+              </>
+            )}
+            {fallbackEmail && fallbackPhone ? " or " : ""}
+            {fallbackPhone && (
+              <>
+                call{" "}
+                <a className="text-electric-300 underline" href={telHref(fallbackPhone)}>
+                  {fallbackPhone}
+                </a>
+                {phoneRole(fallbackPhone) ? ` (${phoneRole(fallbackPhone)?.toLowerCase()} number)` : ""}
+              </>
+            )}{" "}
+            instead. We are available {fallbackHours}.
           </p>
         )}
         <div className="mt-8 rounded-card border border-white/10 p-5">

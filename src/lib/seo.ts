@@ -55,12 +55,40 @@ export function isProductionDeployment() {
   return process.env.NODE_ENV === "production";
 }
 
+/** The only value of SITE_INDEXING that switches indexing on. Anything else, or nothing, keeps it off. */
+export const INDEXING_ENABLED_VALUE = "enabled";
+
+/** True only when the owner has explicitly set SITE_INDEXING=enabled. Off by default, including on Vercel production. */
+export function indexingApproved() {
+  return process.env.SITE_INDEXING?.trim().toLowerCase() === INDEXING_ENABLED_VALUE;
+}
+
 /**
- * Search engines may index this build only if it is the production deployment AND
- * the canonical origin is a real domain (not the localhost fallback).
+ * The single indexing decision for robots meta tags, robots.txt and the sitemap. A build is indexable only if ALL hold:
+ *   1. the owner approved launch: SITE_INDEXING=enabled (not set anywhere by default);
+ *   2. it is the production deployment (previews are never indexed);
+ *   3. the canonical domain was set explicitly with NEXT_PUBLIC_SITE_URL. Vercel's automatic production URL
+ *      (VERCEL_PROJECT_PRODUCTION_URL) and the localhost fallback are NOT enough.
+ * `reason` says which condition failed, for logs and tests. Never put secrets in it.
  */
+export function indexingStatus(): { indexable: boolean; reason: string } {
+  if (!indexingApproved()) return { indexable: false, reason: `SITE_INDEXING is not set to "${INDEXING_ENABLED_VALUE}" (launch not authorised)` };
+  if (!isProductionDeployment()) return { indexable: false, reason: "not the production deployment" };
+  if (resolveSiteUrl().source !== "env") return { indexable: false, reason: "NEXT_PUBLIC_SITE_URL is not set (the canonical domain must be explicit)" };
+  return { indexable: true, reason: "indexing explicitly enabled for the production deployment" };
+}
+
 export function isIndexable() {
-  return isProductionDeployment() && resolveSiteUrl().source !== "fallback";
+  return indexingStatus().indexable;
+}
+
+/**
+ * Robots directive for the root layout. Derived from isIndexable(), the same decision that gates the sitemap and the sitemap/host
+ * lines of robots.txt, so the three can never disagree. (robots.txt deliberately never blocks the whole site: crawlers must be
+ * able to read the noindex tag. See src/app/robots.ts.)
+ */
+export function robotsDirective() {
+  return isIndexable() ? { index: true, follow: true } : { index: false, follow: false };
 }
 
 /**

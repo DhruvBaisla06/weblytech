@@ -32,7 +32,7 @@ Related: `docs/DEPLOYMENT.md` (how to deploy), `docs/ENVIRONMENT_SETUP.md` (vari
 | Environment | Purpose | Data | Indexing | Access |
 |---|---|---|---|---|
 | Local | Development and tests | PGlite, throwaway | n/a | Developer |
-| Private staging preview (OC-2) | Review the website in a production-like host | Its own database and credentials, **never production data**, no confidential client information | `noindex`; robots disallow | Password protected |
+| Private staging preview (OC-2) | Review the website in a production-like host | Its own database and credentials, **never production data**, no confidential client information | `noindex, nofollow`; no sitemap | Password protected (the real access control) |
 | Production | Final domain | Production database | Off until launch (L5) | Public after launch; CRM behind login |
 
 Preview behaviour is already built in: `robots.txt` blocks non-production deployments and metadata uses the preview host
@@ -47,7 +47,7 @@ application-level basic auth without approval. **VERIFY** which protection the c
 | U9 | Hosting provider and plan (and whether a second project or environment is available for the preview) | Everything in this document |
 | WI-1 | Production domain, registrar and DNS access | TLS, canonical URL, email DNS |
 | U5 | Managed PostgreSQL provider, region, plan, staging and production databases | Inquiry storage, CRM, backups |
-| WI-2 | Monitored inbox (`webly.in` versus `weblytech.in`), sending domain, notification recipients | Email, privacy notice |
+| WI-2 | Monitored inbox (decided: `contact@weblytech.in`, OD-02), sending-domain verification in Resend, notification recipients | Email, privacy notice |
 | WI-9 | A private remote repository | CI, deploy-from-repository |
 | WI-11 | Independent security reviewer engaged (see `docs/SECURITY_REVIEW_REQUIREMENTS.md`) | LG-C14 and security gates |
 
@@ -89,7 +89,7 @@ Rows are marked SENT only when the provider accepted them; unconfigured channels
 
 | Step | Detail | Status |
 |---|---|---|
-| Decide the sending domain and monitored inbox | The PDF prints `contact@webly.in` and `www.weblytech.in`; the owner decides which is real (WI-2) | Open |
+| Decide the sending domain and monitored inbox | Decided (OD-02): `contact@weblytech.in`, shared-monitored. `webly.in` ownership is unknown and it is not used. Resend verification of `weblytech.in` is still outstanding | Decided; verification open |
 | Create the provider account and add the domain | **VERIFY** the provider's current domain-verification flow | Not started |
 | Publish SPF and DKIM records for the sending domain | Records are supplied by the provider; **VERIFY** exact names and values at setup time | Not started |
 | Publish a DMARC record | Start in monitoring mode (`p=none`) with a report address, tighten later; policy is the owner's call | Not started |
@@ -103,7 +103,7 @@ Constraint: tests must use addresses the owner controls. No real prospect or cli
 
 | Record | Purpose | Notes |
 |---|---|---|
-| Apex and `www` to the host | Serve the site | Decide the canonical form (apex or `www`) first and redirect the other with a permanent redirect. The PDF prints `www.weblytech.in`. `NEXT_PUBLIC_SITE_URL` must match the canonical form exactly. Host-specific target values: **VERIFY** at setup. |
+| Apex and `www` to the host | Serve the site | Canonical form decided (OD-01): `www.weblytech.in`; redirect the apex to it with a permanent (308) redirect in Vercel Domains (`docs/DEPLOYMENT.md`). `NEXT_PUBLIC_SITE_URL` must match the canonical form exactly. Host-specific target values: **VERIFY** at setup. |
 | Preview subdomain (for example `preview.<domain>`) | Private staging (OC-2) | Separate project or environment, password protected, `noindex`. |
 | SPF, DKIM, DMARC | Email authentication | Section 3.1. |
 | CAA (optional) | Restrict which authorities may issue certificates | Only after the certificate authority used by the host is known (**VERIFY**). |
@@ -165,7 +165,7 @@ Who receives alerts and who is on call is an owner decision (shared with U1). **
 
 - [ ] Deploy the current commit to the preview environment
 - [ ] `npm run db:migrate` against the **preview** database succeeded; `db:seed` run
-- [ ] `robots.txt` disallows all; pages carry `noindex`; unauthenticated visitors cannot view the preview
+- [ ] pages carry `noindex, nofollow` and the sitemap is empty; unauthenticated visitors cannot view the preview
 - [ ] `E2E_BASE_URL=<preview> npm run test:e2e:smoke` passes (the smoke suite is read-only; if the preview is password protected the suite needs a way through, **VERIFY** the host's bypass mechanism; do not weaken the protection)
 - [ ] `npm run inquiry:test` with a test inbox the owner controls; reference number returned; email arrives
 - [ ] Break the delivery on purpose (preview only): the form shows "not sent", never success

@@ -108,8 +108,11 @@ describe("site-wide behavior", () => {
     const xml = await sitemap.text();
     const local = /127\.0\.0\.1|localhost/.test(server.baseUrl);
     if (local) {
-      // Without NEXT_PUBLIC_SITE_URL the site must be unindexable and the sitemap empty (by design).
-      assert.match(robots, /Disallow: \//);
+      // Without the owner's launch switch the site must be unindexable (noindex on every page, empty sitemap, nothing advertised) but
+      // crawlable: robots.txt must NOT block the whole site, or search engines could never read the noindex tag.
+      assert.doesNotMatch(robots, /^\s*Disallow:\s*\/\s*$/m, "robots.txt must not block the whole site");
+      assert.match(robots, /^\s*Allow:\s*\/\s*$/m);
+      assert.doesNotMatch(robots, /Sitemap:/i);
       assert.doesNotMatch(xml, /<loc>/);
     } else {
       assert.match(robots, /Sitemap:/, "production robots.txt points at the sitemap");

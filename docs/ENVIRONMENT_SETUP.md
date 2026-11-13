@@ -129,8 +129,10 @@ Uploads are limited to JPEG, PNG, WebP or AVIF images up to 10 MB, and MP4 or We
 
 ## 6. Domain and site URL
 
-See `docs/DEPLOYMENT.md`, section "Configuring the domain". The PDF lists `www.weblytech.in`. Set
-`NEXT_PUBLIC_SITE_URL=https://www.weblytech.in` only once that domain points at this deployment.
+See `docs/DEPLOYMENT.md`, sections "Configuring the domain", "Indexing gate" and "Contact details and CRM Settings".
+
+The owner approved `https://www.weblytech.in` as the canonical address (OD-01). Setting `NEXT_PUBLIC_SITE_URL` alone does **not**
+make the site indexable: search engines are also blocked until `SITE_INDEXING=enabled` is set, which only the owner authorises.
 
 ## 7. Production checklist
 

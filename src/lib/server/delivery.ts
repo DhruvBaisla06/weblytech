@@ -1,3 +1,4 @@
+import { isDatabaseConfigured } from "@/lib/server/db";
 import { emailConfigured, postWebhook, sendEmail, webhookConfigured } from "./email/provider";
 import type { Inquiry } from "@/lib/inquiry";
 
@@ -80,6 +81,29 @@ const email: Channel = {
 const channels: Channel[] = [webhook, email];
 
 export const configuredChannels = () => channels.filter((c) => c.configured()).map((c) => c.name);
+
+/**
+ * What THIS deployment can actually do with an online project brief, derived from the same configuration the inquiry
+ * route uses (never a separate switch that could drift from it):
+ *
+ *   database     DATABASE_URL set: the lead is stored (CRM); emails, if an email provider is set up, go out from the outbox
+ *   direct       no database, but at least one delivery channel (webhook, or a complete email setup): forwarded, not stored
+ *   unavailable  neither: the route can only answer "demo mode", so the site must not invite visitors to fill the form in
+ *
+ * `email` and `webhook` say which channels would really carry a brief, so public wording (the privacy notice) never names a
+ * system that is not configured. Values are booleans only: no variable value ever leaves the server through this.
+ */
+export type InquiryDelivery = { mode: "database" | "direct" | "unavailable"; email: boolean; webhook: boolean };
+
+export function inquiryDelivery(): InquiryDelivery {
+  const database = isDatabaseConfigured();
+  const live = configuredChannels();
+  const mode = database ? "database" : live.length > 0 ? "direct" : "unavailable";
+  return { mode, email: database ? emailConfigured() : live.includes("email"), webhook: !database && live.includes("webhook") };
+}
+
+/** True when a submitted brief would be stored or forwarded. False means the honest page is the contact notice. */
+export const isInquiryDeliveryAvailable = () => inquiryDelivery().mode !== "unavailable";
 
 /**
  * Half-finished configuration (e.g. an API key without a sender) would otherwise

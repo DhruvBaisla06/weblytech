@@ -3,9 +3,10 @@
  * Covers client validation, success, the honest demo state, server and network failures, retry, the bot protections the
  * form owns, what leaves the browser, keyboard completion, and mobile layout.
  *
- * Nothing is sent anywhere: the server runs with no database and no delivery channel (see helpers.startServer), so the real
- * endpoint answers "demo mode"; success and failure responses are stubbed in the browser with page.route. At most two
- * requests reach the real endpoint (its limit is five per ten minutes per address).
+ * Nothing is sent anywhere. The form is only offered when the deployment can store or forward a brief, so this suite starts the
+ * server with a delivery channel that points at a loopback discard port (it can never deliver); and every response the form
+ * receives, success, "not sent" and each failure, is stubbed in the browser with page.route, so no request ever reaches the
+ * real endpoint. The "online briefs are not open yet" page (no channel at all) is covered in inquiry-unavailable.e2e.mjs.
  */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
@@ -14,7 +15,7 @@ import { launchBrowser, newPage, startServer, VIEWPORTS } from "./helpers.mjs";
 let server;
 let browser;
 before(async () => {
-  server = await startServer();
+  server = await startServer({ env: { INQUIRY_WEBHOOK_URL: "http://127.0.0.1:9/discard" } });
   browser = await launchBrowser();
 });
 after(async () => {
@@ -154,8 +155,10 @@ describe("outcomes", () => {
   });
 
   for (const vp of [VIEWPORTS.desktop, VIEWPORTS.mobile]) {
-    it(`${vp.name}: against the real endpoint with no delivery channel, the form says the brief was NOT sent`, async () => {
-      const { ctx, page } = await open(vp);
+    it(`${vp.name}: defensive fallback: if the server answers "demo mode", the form says the brief was NOT sent`, async () => {
+      // The page only offers the form when delivery is configured, so this answer should not happen; if configuration changes
+      // between page load and submit it can, and the visitor must never be told it worked.
+      const { ctx, page } = await open(vp, { api: (route) => route.fulfill(json(200, { ok: true, delivered: false, mode: "demo" })) });
       try {
         await toReview(page);
         await send(page).click();

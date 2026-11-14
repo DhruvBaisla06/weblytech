@@ -21,7 +21,7 @@ export const site = {
     inquiryRetention: null as string | null,
   },
   /** Date the privacy notice was last reviewed (YYYY-MM-DD). */
-  privacyNoticeUpdated: "2026-10-29",
+  privacyNoticeUpdated: "2026-11-14",
 } as const;
 
 /**

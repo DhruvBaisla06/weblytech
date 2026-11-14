@@ -66,7 +66,7 @@ describe("contact details", () => {
   it("the contact page adds a contact block with the same details", async () => {
     const { ctx, page } = await newPage(browser, VIEWPORTS.desktop);
     await page.goto(server.baseUrl + "/contact", { waitUntil: "load" });
-    await page.waitForSelector("form");
+    await page.waitForSelector("main h2#contact-direct");
     const block = page.locator("main h2#contact-direct").locator("xpath=following-sibling::ul[1]");
     assert.equal(norm(await page.locator("main h2#contact-direct").textContent()), "Prefer to talk? Reach us directly");
     assertDetails(await read(block), "contact page");
@@ -84,7 +84,7 @@ describe("contact details", () => {
   it("every contact link can be reached and activated with the keyboard (visible focus ring)", async () => {
     const { ctx, page } = await newPage(browser, VIEWPORTS.desktop);
     await page.goto(server.baseUrl + "/contact", { waitUntil: "load" });
-    await page.waitForSelector("form");
+    await page.waitForSelector("main h2#contact-direct");
     const link = page.locator("main h2#contact-direct").locator("xpath=following-sibling::ul[1]").getByRole("link", { name: /^WhatsApp \+91 80767 53004/ });
     await link.scrollIntoViewIfNeeded();
     await page.keyboard.press("Tab");

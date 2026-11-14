@@ -27,6 +27,7 @@ import {
 } from "@/lib/inquiry";
 import { usePreferences } from "@/lib/preferences";
 import { Arrow, Button } from "@/components/ui/button";
+import { InquiryUnavailable } from "./InquiryUnavailable";
 
 type Status =
   | { kind: "idle" }
@@ -109,9 +110,28 @@ function OptionCards({
  * Contact details shown if the brief could not be sent. The /contact page passes the same resolved settings as the footer
  * (environment, CRM Settings, defaults); the content defaults are only a fallback if a caller passes nothing.
  */
-export type FallbackContact = { email: string | null; phone: string | null; hours: string };
+export type FallbackContact = { email: string | null; phone: string | null; phones?: readonly string[]; hours: string };
 
-export function ProjectConfigurator({ contact }: { contact?: FallbackContact }) {
+/**
+ * Decides, before anything is asked, whether the brief can be taken at all. `deliveryAvailable` comes from the server
+ * (isInquiryDeliveryAvailable): when this deployment can neither store nor forward a brief, the visitor gets the honest
+ * contact notice instead of eight steps whose answers would go nowhere. The form below still handles an "unsent" response
+ * as a defensive fallback (for example if configuration changes between page render and submit).
+ */
+export function ProjectConfigurator({ contact, deliveryAvailable }: { contact?: FallbackContact; deliveryAvailable: boolean }) {
+  if (!deliveryAvailable) {
+    return (
+      <InquiryUnavailable
+        email={contact ? contact.email : contactDefaults.email}
+        phones={contact?.phones ?? (contact?.phone ? [contact.phone] : contactDefaults.phones)}
+        hours={contact?.hours ?? businessHours.label}
+      />
+    );
+  }
+  return <ConfiguratorForm contact={contact} />;
+}
+
+function ConfiguratorForm({ contact }: { contact?: FallbackContact }) {
   const fallbackEmail = contact ? contact.email : contactDefaults.email;
   const fallbackPhone = contact ? contact.phone : primaryPhone(contactDefaults.phones);
   const fallbackHours = contact?.hours ?? businessHours.label;

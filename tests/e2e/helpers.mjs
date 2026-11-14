@@ -93,8 +93,15 @@ async function waitForHttp(url, ms) {
   throw new Error(`server did not become ready at ${url} (${last})`);
 }
 
-/** Returns { baseUrl, stop }. Starts `next start` on a free port unless E2E_BASE_URL is set (run `npm run build` first). */
-export async function startServer() {
+/**
+ * Returns { baseUrl, stop }. Starts `next start` on a free port unless E2E_BASE_URL is set (run `npm run build` first).
+ *
+ * `env` overrides the neutral test environment below. By default the server has no database and no delivery channel, which is
+ * the honest "online briefs are not open yet" state. A suite that needs the project form to be offered (contact.e2e) passes a
+ * delivery channel that points at a loopback discard port: the form renders, and nothing can ever be delivered anywhere,
+ * because every request that reaches the API in those suites is stubbed in the browser anyway.
+ */
+export async function startServer({ env = {} } = {}) {
   if (process.env.E2E_BASE_URL) return { baseUrl: process.env.E2E_BASE_URL.replace(/\/$/, ""), stop: async () => {} };
   if (!existsSync(path.join(projectRoot, ".next", "BUILD_ID"))) throw new Error("No production build found. Run `npm run build` before the browser suites.");
   const port = await freePort();
@@ -102,7 +109,7 @@ export async function startServer() {
   // DATABASE_URL is emptied on purpose: the public site runs in its no-database mode and nothing is written anywhere.
   const child = spawn(process.execPath, [next, "start", "-p", String(port), "-H", "127.0.0.1"], {
     cwd: projectRoot,
-    env: { ...process.env, DATABASE_URL: "", RESEND_API_KEY: "", INQUIRY_WEBHOOK_URL: "", NODE_ENV: "production" },
+    env: { ...process.env, DATABASE_URL: "", RESEND_API_KEY: "", INQUIRY_EMAIL_FROM: "", INQUIRY_EMAIL_TO: "", INQUIRY_WEBHOOK_URL: "", NODE_ENV: "production", ...env },
     stdio: "ignore",
   });
   const baseUrl = `http://127.0.0.1:${port}`;

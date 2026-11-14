@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { connection } from "next/server";
+import { deliverySections, ToConfirm } from "@/components/privacy/deliverySections";
 import { Container, PageHeader } from "@/components/ui/layout";
 import { Badge } from "@/components/ui/section";
 import { site } from "@/content/site";
+import { inquiryDelivery } from "@/lib/server/delivery";
 import { getSettings } from "@/lib/server/settings";
 
 export const metadata: Metadata = pageMetadata({
@@ -12,11 +15,6 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacy",
   description: "How Webly Tech handles the information you share through this website.",
 });
-
-/** Visible flag for details that must be confirmed before launch. */
-function ToConfirm({ children }: { children: ReactNode }) {
-  return <span className="rounded-control bg-signal-amber/15 px-1.5 py-0.5 text-signal-amber">{children}</span>;
-}
 
 /**
  * Describes what THIS website actually does (verified: no cookies, no
@@ -26,7 +24,8 @@ function ToConfirm({ children }: { children: ReactNode }) {
  */
 const { legal } = site;
 /** The notice is built from the resolved contact email (same source as the footer: environment, CRM Settings, defaults). */
-const buildSections = (privacyEmail: string | null): { title: string; body: ReactNode }[] => [
+type Section = { title: string; body: ReactNode };
+const buildEarlySections = (): Section[] => [
   {
     title: "Who is responsible for your information",
     body: (
@@ -38,66 +37,10 @@ const buildSections = (privacyEmail: string | null): { title: string; body: Reac
       </p>
     ),
   },
-  {
-    title: "What we collect through the project form",
-    body: (
-      <>
-        <p>
-          When you send a project brief we receive what you enter: your name and email address; optionally your phone number,
-          business name and current website address; the services you are interested in; your business type, goal, budget range
-          and timeline; and your project description.
-        </p>
-        <p>
-          We also record which page of our site you came from and, if you arrived from an advertising or social link, the campaign
-          tags in that link (for example “utm_source”). We use this only to understand which work brings inquiries.
-        </p>
-        <p>
-          We use your brief only to reply to your inquiry, to manage our conversation with you and, if you ask, to prepare a
-          proposal. The checkbox on the form records your agreement to be contacted about it.
-        </p>
-      </>
-    ),
-  },
-  {
-    title: "Where it goes",
-    body: (
-      <>
-        <p>
-          The form sends your brief over an encrypted connection to our server, which saves it in our private customer
-          relationship management (CRM) system. Only authorised Webly Tech staff can sign in to it. Our team is notified by email,
-          and we send you a one-off email confirming we received your brief. We record notes, follow-ups and proposals about our
-          conversation with you in the same system.
-        </p>
-        <p>Your brief is not stored in your browser, not added to marketing lists and never sold.</p>
-        <p>Service providers that process it on our behalf:</p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>Our website hosting provider, which runs the server that receives the form.</li>
-          <li>Our database provider, which stores the CRM.</li>
-          <li>Our email delivery provider, which sends the notification and your confirmation email.</li>
-          <li>An automation tool, if we connect one.</li>
-        </ul>
-        <p>
-          <ToConfirm>Provider names and the countries where they process data to be listed before launch</ToConfirm>
-        </p>
-      </>
-    ),
-  },
-  {
-    title: "Server logs and spam protection",
-    body: (
-      <>
-        <p>
-          Like any website, our hosting provider records technical request information, such as your IP address, browser type and
-          the page requested, in server logs used for security and reliability.{" "}
-          <ToConfirm>Log retention period to be confirmed with the hosting provider</ToConfirm>
-        </p>
-        <p>
-          To stop the form being abused, our server briefly keeps your IP address and email address in memory to count recent
-          submissions. These counts are not stored in a database and expire within an hour.
-        </p>
-      </>
-    ),
-  },
+];
+
+/** Sections that follow the configuration-dependent block; they read the same in every configuration. */
+const buildLaterSections = (privacyEmail: string | null): Section[] => [
   {
     title: "Cookies and browser storage",
     body: (
@@ -107,7 +50,7 @@ const buildSections = (privacyEmail: string | null): { title: string; body: Reac
           It stores a few non-personal settings in your browser so the site remembers them: your sound and reduced-motion
           preferences, whether you have already seen the studio introduction in this session, and, only if analytics is switched
           on, your analytics choice. For the current browser tab only, it also remembers the campaign tags of the link you arrived
-          from and the last page you viewed, so they can be sent with a brief. You can clear all of this at any time in your browser
+          from and the last page you viewed, so they can be included if you send a project brief. You can clear all of this at any time in your browser
           settings.
         </p>
         <p>The public website does not embed social media content.</p>
@@ -152,9 +95,9 @@ const buildSections = (privacyEmail: string | null): { title: string; body: Reac
           </>
         ) : (
           <>
-            Send the request through the{" "}
+            Use the details on our{" "}
             <Link href="/contact" className="text-electric-300 underline">
-              project form
+              contact page
             </Link>
             . <ToConfirm>Dedicated privacy contact email to be confirmed</ToConfirm>
           </>
@@ -164,9 +107,38 @@ const buildSections = (privacyEmail: string | null): { title: string; body: Reac
   },
 ];
 
+const EARLY = buildEarlySections();
+
+/**
+ * The sections whose truth depends on how this deployment is configured (what the form collects, where a brief goes, what the
+ * abuse protection keeps). Read after `connection()` so they follow the configuration at request time, not at build time.
+ */
+async function DeliveryPrivacySections() {
+  await connection();
+  return deliverySections(inquiryDelivery()).map((s, i) => <PrivacySection key={s.title} index={EARLY.length + i} section={s} />);
+}
+
+function PrivacySection({ index, section }: { index: number; section: Section }) {
+  return (
+    <section aria-labelledby={`privacy-s${index}`}>
+      <h2 id={`privacy-s${index}`} className="text-xl font-semibold text-white">
+        {section.title}
+      </h2>
+      <div className="mt-3 space-y-3 leading-relaxed text-cream-100/75">{section.body}</div>
+    </section>
+  );
+}
+
+/** Reserves roughly the height of the configuration-dependent block so the sections after it do not jump when it streams in. */
+function DeliveryFallback() {
+  return <div aria-hidden className="min-h-136" />;
+}
+
 export default async function PrivacyPage() {
   const { contactEmail } = await getSettings();
-  const sections = buildSections(contactEmail);
+  const later = buildLaterSections(contactEmail);
+  // Three configuration-dependent sections sit between the early and the later ones; later ids continue after them.
+  const laterOffset = EARLY.length + 3;
   return (
     <>
       <PageHeader id="privacy-title" eyebrow="Privacy" title="How we handle your information." intro="Plain language, describing what this website actually does.">
@@ -177,13 +149,14 @@ export default async function PrivacyPage() {
       </PageHeader>
       <Container size="narrow" className="pb-24">
         <div className="space-y-12">
-          {sections.map((s, i) => (
-            <section key={s.title} aria-labelledby={`privacy-s${i}`}>
-              <h2 id={`privacy-s${i}`} className="text-xl font-semibold text-white">
-                {s.title}
-              </h2>
-              <div className="mt-3 space-y-3 leading-relaxed text-cream-100/75">{s.body}</div>
-            </section>
+          {EARLY.map((s, i) => (
+            <PrivacySection key={s.title} index={i} section={s} />
+          ))}
+          <Suspense fallback={<DeliveryFallback />}>
+            <DeliveryPrivacySections />
+          </Suspense>
+          {later.map((s, i) => (
+            <PrivacySection key={s.title} index={laterOffset + i} section={s} />
           ))}
         </div>
       </Container>

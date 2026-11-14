@@ -95,7 +95,8 @@ export function CodeEditor() {
             ↻ Replay
           </button>
         </div>
-        <pre role="group" className="overflow-x-auto p-4 font-mono text-[0.78rem] leading-6" aria-label="Example React component source code">
+        {/* Long lines scroll sideways on narrow screens, so keyboard users must be able to focus the scroller (tabIndex) and hear what it is. */}
+        <pre role="region" tabIndex={0} className="overflow-x-auto p-4 font-mono text-[0.78rem] leading-6" aria-label="Example React component source code">
           <code>
             {visibleLines(shown, done).map((line, i) =>
               line.empty ? (
@@ -126,7 +127,9 @@ export function CodeEditor() {
 
       <div className="flex flex-col p-5">
         <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-cream-100/55">Live preview</p>
-        <div className="mt-4 grid flex-1 place-items-center rounded-md bg-[#f7f8fb] p-6">
+        {/* min-h-46 (184 px) is the height of the finished booking card plus padding. Below 1024 px this box sits under the editor, and without
+            a reserved height it grew by 120 px when typing finished, shifting everything below it (CLS 0.142 on mobile). */}
+        <div className="mt-4 grid min-h-46 flex-1 place-items-center rounded-md bg-[#f7f8fb] p-6">
           <AnimatePresence mode="wait">
             {done ? (
               <motion.article

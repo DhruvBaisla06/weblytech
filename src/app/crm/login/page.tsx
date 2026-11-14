@@ -27,7 +27,7 @@ export default function LoginPage() {
             create the first admin account (docs/ENVIRONMENT_SETUP.md).
           </p>
         )}
-        <p className="mt-10 text-xs text-cream-100/40">Authorised staff only. Access is logged.</p>
+        <p className="mt-10 text-xs text-cream-100/55">Authorised staff only. Access is logged.</p>
       </div>
     </main>
   );

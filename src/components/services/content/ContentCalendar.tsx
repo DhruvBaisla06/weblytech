@@ -71,7 +71,8 @@ export function ContentCalendar() {
         </span>
       </div>
 
-      <div className="mt-5 overflow-x-auto">
+      {/* The grid is wider than a phone, so this wrapper scrolls sideways: it is focusable and named so keyboard users can scroll it. */}
+      <div role="region" tabIndex={0} aria-label="Sample content calendar, scrolls sideways on small screens" className="mt-5 overflow-x-auto">
         <div className="grid min-w-160 grid-cols-7 gap-1.5">
           {days.map((d) => (
             <p key={d} className="pb-1 text-center font-mono text-[0.65rem] uppercase text-navy-900/65">

@@ -184,7 +184,7 @@ type Tone = "engineering" | "content" | "growth";
 
 export function Deliverables({ groups, tone }: { groups: DeliverableGroup[]; tone: Tone }) {
   const light = tone === "content";
-  const accent = tone === "engineering" ? "text-electric-300" : tone === "growth" ? "text-sky-300" : "text-[#b07a3c]";
+  const accent = tone === "engineering" ? "text-electric-300" : tone === "growth" ? "text-sky-300" : "text-[#8f6126]"; /* content tone sits on cream: #8f6126 is 5.07:1 there (the old #b07a3c was 3.48:1 at 12 px) */
   return (
     <Reveal className={`grid gap-px overflow-hidden rounded-card border md:grid-cols-3 ${light ? "border-navy-900/15 bg-navy-900/15" : "border-white/10 bg-white/10"}`}>
       {groups.map((g, i) => (

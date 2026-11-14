@@ -207,6 +207,13 @@ Verified with `npm run typecheck`, `npm run lint` (0 problems), `npm run build`,
 - Tests: availability matrix (`tests/inquiry-availability.test.ts`), notice markup and links (`tests/contact.test.ts`), privacy wording per mode (`tests/privacy.test.ts`), and a browser suite (`tests/e2e/inquiry-unavailable.e2e.mjs`) that also proves the page follows the runtime environment on the same build. `contact.e2e.mjs` now starts its server with a loopback discard-port webhook so the form renders, and stubs every response, so it never reaches the real endpoint. `startServer()` takes an `env` override.
 - Not changed: no email delivery, Resend, database, DNS, environment or Vercel setting. Turning delivery on later removes the notice on the next deploy by itself, but the privacy notice must be reviewed again then.
 
+**QA remediation batch 2: layout shift and accessibility (2026-11-14; committed locally; not pushed or deployed)**
+- Digital Engineering "Code you can trust" (`CodeEditor.tsx`): below 1024 px the live-preview box sits under the editor and was 64 px high while it said "waiting for build…", then 184 px once the booking card appeared, pushing everything below it down 120 px (mobile CLS 0.142, reproduced 3 of 3). The box now reserves the finished height (`min-h-46`). Measured on the built site: mobile 0.142 to 0.0011, desktop unchanged at 0.0001.
+- Contrast: the Content Studio step numbers (`Deliverables` in `shared.tsx`, 12 px on cream) go from #b07a3c (3.48:1) to #8f6126 (5.07:1); the CRM login footnote goes from 40% to 55% cream (3.44:1 to 5.59:1, the same opacity as the "Private CRM" line above it). The large decorative numerals are unchanged (they pass at 3:1).
+- Keyboard: the code editor's source block and the Content Studio calendar scroll sideways on a phone but could not be focused. Both are now `role="region"` with an accessible name and `tabIndex={0}`; arrow keys scroll them and the global focus ring shows.
+- Tests: `tests/contrast.test.ts` reads the real tokens and source (reverting a fix fails it); `tests/e2e/demos.e2e.mjs` gains an editor-height and layout-shift check at desktop, tablet and mobile and a keyboard-scroll check for both scrollers. The new browser tests were run against the unfixed build first and failed (669 px to 789 px; no region semantics), then passed on the fixed build.
+- Still open from the QA, deliberately not changed (not in the approved batch): the code editor's syntax-comment colour (3.88:1) and its aria-hidden line numbers (2.03:1) on Digital Engineering; the Chrome "preloaded but not used" console hint.
+
 ## Remaining work
 
 1. Production database + first admin; Resend domain + live delivery test; domain + `NEXT_PUBLIC_SITE_URL` (see PRODUCTION-READINESS).

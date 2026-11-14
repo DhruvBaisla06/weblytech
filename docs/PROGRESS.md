@@ -192,6 +192,14 @@ Verified with `npm run typecheck`, `npm run lint` (0 problems), `npm run build`,
 - **Not changed:** no database was modified. A database that already holds the `omaxe-ltd` row keeps showing it until an admin presses Unpublish in CRM → Portfolio; whether any database holds it is unknown. **The live site is unchanged** and still shows the project until a deployment is separately approved.
 - Tests: `tests/portfolio.test.ts` (4 new), `tests/e2e/not-found.e2e.mjs` (held-slug 404 for both held projects, no public page names Omaxe, archive lists exactly 17; the old "at least 18 project links" assertion became 17 because the published set is deliberately smaller).
 
+**B6 Phase 2 G1: public portfolio content and attribution (2026-11-14; committed locally; not pushed or deployed)**
+- Implements the owner's Phase 2 decisions (full register in `docs/PORTFOLIO_INVENTORY.md`): the "Client work" label is now the neutral "Portfolio project"; handles, Instagram links and reel buttons are hidden (switch `PORTFOLIO_VISIBILITY`, both off); the generic Objective/Direction sections are hidden; "Lead team" is "Department"; the Work section is a designed placeholder ("Project imagery is not published yet."); four page-level wording fixes; the privacy notice no longer mentions Instagram links.
+- One mechanism: `toPublicProject()` (`src/content/projects.ts`) applied in `getPortfolio()`, so it covers code records and database rows and never alters stored data. Service lists, summaries, slugs, order, featured flags, Omaxe and ALT.F (held) are unchanged.
+- Owner decisions are recorded as owner assertions, not evidence: naming approval for the 17 brands, retained scopes, engagement types still unknown.
+- Also removed (accepted security-related addition): the projection drops each project's internal `source` and `verificationNote`. They were being sent to the browser inside the `/work` page data and contained handles, Instagram addresses and review notes (including Omaxe's). Database rows already arrived without them.
+- **High-priority release issue:** the live site still exposes those internal notes in its `/work` page source (checked read-only on 2026-11-14: 18 note fields, 16 project Instagram addresses, 1 "Listed company" note). It is fixed in this code and reaches production only with a deployment (G3).
+- Not done (separate approvals): CRM admin-only permissions (G2), deployment and database unpublishing (G3), data-model fields (G4). The read-only database audit to establish the Omaxe row's publication and hold state before any deployment is prepared but **not run**. The live site is unchanged.
+
 ## Remaining work
 
 1. Production database + first admin; Resend domain + live delivery test; domain + `NEXT_PUBLIC_SITE_URL` (see PRODUCTION-READINESS).

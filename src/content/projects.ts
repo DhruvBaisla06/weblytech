@@ -21,12 +21,12 @@ export const projectCategories: { id: ProjectCategory; label: string; descriptio
   { id: "web-software", label: "Web & software", description: "Websites, web apps and custom software." },
   { id: "social-content", label: "Social media & content", description: "Social media management and content strategy." },
   { id: "shoots-video", label: "Brand shoots & video", description: "Brand shoots, reels and commercial video." },
-  { id: "paid-leadgen", label: "Paid ads & lead generation", description: "Meta and Google campaigns and performance marketing." },
+  { id: "paid-leadgen", label: "Paid ads & lead generation", description: "Meta campaigns and performance marketing." },
   { id: "branding-creative", label: "Branding & creative", description: "Identity, design systems and campaign creative." },
 ];
 
 export const workTypes: { id: WorkType; label: string; description: string }[] = [
-  { id: "client", label: "Client work", description: "Work delivered for the named brand." },
+  { id: "client", label: "Portfolio project", description: "A project in Webly Tech's portfolio." },
   { id: "concept", label: "Concept", description: "Speculative or proposal work. Not commissioned or delivered." },
   { id: "capability", label: "Capability showcase", description: "Demonstrates a direction or technique. Not client work." },
 ];
@@ -488,3 +488,39 @@ export const projects: Project[] = seeds.map((s) => ({
 
 /** Records the public site may show without a database: everything not on hold for manual review. */
 export const publishableProjects: Project[] = projects.filter((p) => !p.hold);
+
+// ───────────────────────────────────────────────────────────── what the public site may show
+
+/**
+ * Visibility of third-party and unconfirmed material on the public portfolio (owner decision, 2026-11-14).
+ * Naming a brand was approved by the owner, but that is NOT permission to show its Instagram handle or to link to Instagram
+ * content, so both stay OFF until the owner separately approves them. Turning one on is a deliberate, reviewed code change.
+ * The stored data (here and in the CRM) is never altered: this only decides what is rendered.
+ */
+export const PORTFOLIO_VISIBILITY: { showHandles: boolean; showInstagramLinks: boolean } = { showHandles: false, showInstagramLinks: false };
+
+/**
+ * Direction lines that the PDF prints word for word on many pages. They are template copy, not text about a specific project,
+ * so they are not shown. A project whose direction text is anything else is project-specific and is shown.
+ */
+const GENERIC_DIRECTION_LINES: ReadonlySet<string> = new Set([...TEMPLATE_APPROACH, ...QUIET]);
+
+/**
+ * The version of a project that is allowed on the public site. Pure: it returns a copy and never changes the record, so the
+ * source records, the database rows and the CRM keep every field. Every public read goes through `getPortfolio()`, which applies this.
+ */
+export function toPublicProject(p: Project, visibility = PORTFOLIO_VISIBILITY): Project {
+  const genericDirectionOnly = p.approach.length > 0 && p.approach.every((line) => GENERIC_DIRECTION_LINES.has(line));
+  return {
+    ...p,
+    handle: visibility.showHandles ? p.handle : null,
+    instagramUrl: visibility.showInstagramLinks ? p.instagramUrl : null,
+    instagramKind: visibility.showInstagramLinks ? p.instagramKind : null,
+    approach: genericDirectionOnly ? [] : p.approach,
+    // Provenance and review notes are for the team (they stay in the source records and the CRM) and are never public. They can
+    // contain handles and Instagram addresses, and the archive passes whole project objects to the browser, so they must not
+    // travel with a public project. Database rows already arrive without them (see toProject in src/lib/server/portfolio.ts).
+    source: null,
+    verificationNote: null,
+  };
+}

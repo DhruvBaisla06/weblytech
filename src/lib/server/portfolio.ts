@@ -1,10 +1,13 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { publishableProjects as seedProjects, type Project, type ProjectCategory, type WorkType } from "@/content/projects";
+import { publishableProjects, toPublicProject, type Project, type ProjectCategory, type WorkType } from "@/content/projects";
 import type { DepartmentId } from "@/content/departments";
 import { db, isDatabaseConfigured, warnDbFallback } from "@/lib/server/db";
 
 export const PORTFOLIO_TAG = "portfolio";
+
+/** The code records, as the public site may show them (no handles, links or generic direction text while those are not approved). */
+const seedProjects: Project[] = publishableProjects.map((p) => toPublicProject(p));
 const DEPTS: DepartmentId[] = ["engineering", "content", "growth"];
 
 type Row = Awaited<ReturnType<typeof readPublished>>[number];
@@ -64,7 +67,7 @@ export async function getPortfolio(): Promise<Project[]> {
     // A brand-new database that has not been seeded yet should not blank the site.
     const count = rows.length ? rows.length : await db().portfolioProject.count();
     cacheLife("days");
-    return count === 0 ? seedProjects : rows.map(toProject);
+    return count === 0 ? seedProjects : rows.map((r) => toPublicProject(toProject(r)));
   } catch (e) {
     warnDbFallback("portfolio", e);
     // Short lifetime: once the database is reachable again the real portfolio returns within minutes.

@@ -12,7 +12,7 @@ import { getPortfolio } from "@/lib/server/portfolio";
 export const metadata: Metadata = pageMetadata({
   title: "Work",
   path: "/work",
-  description: "Social media, brand shoots, reels, performance marketing and software projects from Webly Tech, for brands across real estate, wellness, fashion, food and fitness.",
+  description: "Social media, brand shoots, reels and performance marketing from Webly Tech, for brands across real estate, wellness, fashion, food and fitness.",
 });
 
 /** Static fallback while the filterable grid reads the URL: every project, unfiltered. */
@@ -37,7 +37,7 @@ export default async function WorkPage() {
         id="work-title"
         eyebrow="Work"
         title="Brands we create with."
-        intro={`${brands} brands across real estate, wellness, hospitality, fashion, education and fitness. Each project lists the services we delivered and links to the work where it lives.`}
+        intro={`${brands} brands across real estate, wellness, hospitality, fashion, education and fitness. Each project lists the services we delivered.`}
       >
         <dl className="mt-10 grid max-w-3xl gap-px overflow-hidden rounded-card border border-white/10 bg-white/10 sm:grid-cols-3">
           {workTypes.map((w) => (

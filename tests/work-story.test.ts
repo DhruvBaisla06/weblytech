@@ -55,9 +55,10 @@ describe("deriveWorkStoryStats", () => {
 
 describe("departmentFact wording", () => {
   it("is honest at zero, one and many", () => {
-    expect(departmentFact(0, 18, "Digital Engineering").text).toMatch(/No client projects.*Digital Engineering/);
-    expect(departmentFact(1, 18, "Growth Lab").text).toBe("client project includes Growth Lab work.");
-    expect(departmentFact(5, 18, "Growth Lab").text).toBe("client projects include Growth Lab work.");
+    expect(departmentFact(0, 18, "Digital Engineering").text).toMatch(/^No projects in the archive include Digital Engineering work yet\.$/);
+    expect(departmentFact(1, 18, "Growth Lab").text).toBe("project includes Growth Lab work.");
+    expect(departmentFact(5, 18, "Growth Lab").text).toBe("projects include Growth Lab work.");
+    for (const n of [0, 1, 5]) expect(departmentFact(n, 18, "Growth Lab").text).not.toMatch(/client/i);
     expect(departmentFact(5, 18, "Growth Lab")).toMatchObject({ figure: "5", of: "of 18" });
   });
 });

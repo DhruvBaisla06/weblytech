@@ -110,7 +110,7 @@ const buildSections = (privacyEmail: string | null): { title: string; body: Reac
           from and the last page you viewed, so they can be sent with a brief. You can clear all of this at any time in your browser
           settings.
         </p>
-        <p>Links to our work on Instagram open Instagram&apos;s own website, which has its own privacy policy. We do not embed it in our pages.</p>
+        <p>The public website does not embed social media content.</p>
       </>
     ),
   },

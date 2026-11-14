@@ -15,10 +15,10 @@ results only with a verification source and period) are in `CLAUDE.md` and enfor
 For each brand, the owner confirms:
 - [ ] The brand may be named publicly (permission). Listed companies such as Omaxe need explicit confirmation.
 - [ ] The industry is stated correctly (blank for Bullzfy, Syncfit and Neem & Clay in the PDF).
-- [ ] The Instagram handle is correct (handles read only from phone mock-ups are hidden until confirmed: Elementum Education, Syncfit, Neem & Clay, Cerise Clothing, Everyday Fitness, Fitfuel, The Vault).
-- [ ] The Instagram or reel link points at that brand's own work.
+- [ ] The Instagram handle is correct (handles read only from phone mock-ups are hidden until confirmed: Elementum Education, Syncfit, Neem & Clay, Cerise Clothing, Everyday Fitness, Fitfuel, The Vault). **Since 2026-11-14 every handle is hidden on the public site until the owner separately approves it.**
+- [ ] The Instagram or reel link points at that brand's own work, and the owner has approved showing it. **All project Instagram links and reel buttons are hidden until then** (`PORTFOLIO_VISIBILITY` in `src/content/projects.ts`).
 - [ ] Any website link is supplied where the work includes a website (Nourished with Ruchika Chawla and Syncfit have none in the PDF).
-- [ ] The "Objective" and "Direction" lines (template copy printed on several PDF pages) are accurate for this project.
+- [ ] Project-specific direction text is supplied. The generic "Objective" and "Direction" lines (template copy printed on several PDF pages) are **hidden** on the public site until then.
 - [ ] Each image or video is supplied at full resolution and marked **approved** by the brand. Nothing is extracted from the PDF.
 - [ ] Any result shown has a verification source and period.
 

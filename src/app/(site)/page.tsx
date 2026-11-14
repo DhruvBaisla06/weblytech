@@ -34,7 +34,7 @@ export default async function HomePage() {
               id="work-title"
               eyebrow="Selected work"
               title="Work, labelled honestly"
-              intro="Every project is labelled as client work, concept or capability. Imagery appears only once it is approved for publication."
+              intro="Every project is labelled as a portfolio project, concept or capability showcase. Imagery appears only once it is approved for publication."
             />
             <LinkButton href="/work" variant="secondary">
               View all work <Arrow />

@@ -105,7 +105,7 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
                 ["Industry", project.industry],
                 ["Instagram", project.handle],
                 ["Year", project.year],
-                ["Lead team", dept.name],
+                ["Department", dept.name],
               ] as const
             )
               .filter(([, v]) => v)
@@ -130,7 +130,7 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
             <div className="mt-6 flex flex-col gap-2">
               {project.instagramUrl && (
                 <a href={project.instagramUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-between rounded-control border border-white/15 px-4 py-3 text-sm text-white hover:border-white/40">
-                  {project.instagramKind === "reel" ? "Watch the featured reel" : "View on Instagram"}
+                  View on Instagram
                   <span aria-hidden>↗</span>
                   <span className="sr-only">(opens Instagram in a new tab)</span>
                 </a>
@@ -186,18 +186,13 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
             {media.length ? (
               <CaseStudyMedia project={project} />
             ) : (
-              <div className="rounded-card border border-white/10 bg-navy-850 p-6 text-cream-100/70">
-                <p>
-                  {project.instagramUrl
-                    ? "The work for this brand is published on Instagram. Open the link to see it where it lives."
-                    : "Original photographs and video for this project are being prepared for the site."}
-                </p>
-                {project.instagramUrl && (
-                  <a href={project.instagramUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-electric-300 hover:text-white">
-                    {project.instagramKind === "reel" ? "Watch the featured reel" : "View the brand on Instagram"} <span aria-hidden>↗</span>
-                    <span className="sr-only">(opens Instagram in a new tab)</span>
-                  </a>
-                )}
+              <div
+                data-testid="imagery-placeholder"
+                className="relative overflow-hidden rounded-card border border-white/10 p-8 sm:p-10"
+                style={{ background: `radial-gradient(90% 120% at 12% 0%, ${project.tint}40, transparent 62%), linear-gradient(160deg, #111a2e, #0a0f1e)` }}
+              >
+                <p className="font-display text-3xl text-white sm:text-4xl">{project.brand ?? project.title}</p>
+                <p className="mt-4 text-cream-100/70">Project imagery is not published yet.</p>
               </div>
             )}
           </CaseSection>
@@ -218,7 +213,7 @@ export default async function ProjectPage(props: PageProps<"/work/[slug]">) {
               </ul>
             ) : (
               <p className="max-w-2xl rounded-card border border-white/10 bg-navy-850 p-6 text-cream-100/70">
-                We publish results only when they are verified and the brand has agreed to share them. None are listed for this project.
+                Results are published only when they are verified with a source and a period. None are listed for this project.
               </p>
             )}
           </CaseSection>

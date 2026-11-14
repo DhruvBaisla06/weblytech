@@ -1,7 +1,17 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { approvedMedia, projectCategories, projects, publishableProjects, verifiedResults } from "@/content/projects";
+import { describe, expect, it, vi } from "vitest";
+import {
+  approvedMedia,
+  PORTFOLIO_VISIBILITY,
+  projectCategories,
+  projects,
+  publishableProjects,
+  toPublicProject,
+  verifiedResults,
+  workTypeLabel,
+  workTypes,
+} from "@/content/projects";
 import { deriveWorkStoryStats } from "@/content/work-story";
 
 /**
@@ -119,5 +129,117 @@ describe("portfolio records", () => {
     for (const p of projects) {
       if (p.verificationNote?.includes("read from a phone mock-up")) expect(p.handle, p.slug).toBeNull();
     }
+  });
+});
+
+/**
+ * Public portfolio rules from the owner's Phase 2 decisions (2026-11-14). These are rules about what is RENDERED. The stored
+ * records keep every field, and the service lists are the owner's retained assertion, not independent verification.
+ */
+describe("public portfolio rules (owner decisions, 2026-11-14)", () => {
+  const FULL = ["Social media management", "Performance marketing", "Meta ads", "Content strategy", "Brand shoots and reel production"];
+  const EXPECTED_SCOPE: Record<string, string[]> = {
+    "world-of-wellness-and-skin": FULL,
+    "parryah-infra": FULL,
+    "tama-brewberry": ["Brand shoots", "Social media management"],
+    "soha-group": FULL,
+    "omaxe-ltd": FULL,
+    "nourished-with-ruchika-chawla": ["Social media management", "Content strategy", "Reel production", "Website development"],
+    bullzfy: FULL,
+    "elementum-education": FULL,
+    syncfit: [...FULL, "Website development"],
+    "neem-and-clay": FULL,
+    "cerise-clothing": FULL,
+    misfits: FULL,
+    "alt-f-coworking": ["Finance software development"],
+    "fourine-enterprise": FULL,
+    mojoji: FULL,
+    "faridabad-realty": FULL,
+    "everyday-fitness-faridabad": FULL,
+    "fitfuel-fitness-faridabad": FULL,
+    "the-vault-fitness-combat": FULL,
+  };
+
+  it("keeps every project's service list exactly as the owner chose to retain it", () => {
+    expect(projects.map((p) => p.slug).sort()).toEqual(Object.keys(EXPECTED_SCOPE).sort());
+    for (const p of projects) expect(p.scope, p.slug).toEqual(EXPECTED_SCOPE[p.slug]);
+  });
+
+  it("uses a neutral label that does not claim direct delivery for the named brand", () => {
+    expect(workTypeLabel("client")).toBe("Portfolio project");
+    const client = workTypes.find((w) => w.id === "client");
+    expect(client?.description).toBe("A project in Webly Tech's portfolio.");
+    expect(`${client?.label} ${client?.description}`).not.toMatch(/client work|delivered for the named brand/i);
+  });
+
+  it("keeps handles and Instagram links off until the owner separately approves them", () => {
+    expect(PORTFOLIO_VISIBILITY).toEqual({ showHandles: false, showInstagramLinks: false });
+  });
+
+  it("hides handles, Instagram links and generic direction lines from every public project, and changes nothing else", () => {
+    for (const p of publishableProjects) {
+      const pub = toPublicProject(p);
+      expect(pub.handle, p.slug).toBeNull();
+      expect(pub.instagramUrl, p.slug).toBeNull();
+      expect(pub.instagramKind, p.slug).toBeNull();
+      expect(pub.approach, p.slug).toEqual([]);
+      // Internal provenance and review notes never travel with a public project (they can contain handles and Instagram addresses).
+      expect(pub.source, p.slug).toBeNull();
+      expect(pub.verificationNote, p.slug).toBeNull();
+      // Everything else, including the scope, summary, brand, department and featured flag, is identical.
+      const restored = { ...pub, handle: p.handle, instagramUrl: p.instagramUrl, instagramKind: p.instagramKind, approach: p.approach, source: p.source, verificationNote: p.verificationNote };
+      expect(restored, p.slug).toEqual(p);
+    }
+  });
+
+  it("never alters the stored records: handles, links and direction text are all still on file", () => {
+    const pub = publishableProjects;
+    for (const p of pub) toPublicProject(p);
+    expect(pub.filter((p) => p.handle)).toHaveLength(10);
+    expect(pub.filter((p) => p.instagramUrl)).toHaveLength(14);
+    expect(pub.filter((p) => p.approach.length)).toHaveLength(12);
+    expect(pub.filter((p) => p.source)).toHaveLength(17);
+    expect(pub.filter((p) => p.verificationNote)).toHaveLength(12);
+  });
+
+  it("shows direction text that is project-specific, and only hides it when every line is generic template copy", () => {
+    const base = publishableProjects[0];
+    expect(toPublicProject({ ...base, approach: ["A line written about this one project."] }).approach).toEqual(["A line written about this one project."]);
+    const mixed = [...base.approach, "A line written about this one project."];
+    expect(toPublicProject({ ...base, approach: mixed }).approach).toEqual(mixed);
+  });
+
+  it("shows handles and links only when the switches are deliberately turned on", () => {
+    const withLinks = publishableProjects.find((p) => p.handle && p.instagramUrl)!;
+    const on = toPublicProject(withLinks, { showHandles: true, showInstagramLinks: true });
+    expect(on.handle).toBe(withLinks.handle);
+    expect(on.instagramUrl).toBe(withLinks.instagramUrl);
+    expect(on.instagramKind).toBe(withLinks.instagramKind);
+    const handlesOnly = toPublicProject(withLinks, { showHandles: true, showInstagramLinks: false });
+    expect(handlesOnly.handle).toBe(withLinks.handle);
+    expect(handlesOnly.instagramUrl).toBeNull();
+  });
+
+  it("applies the rules in the data layer that feeds every public page, and keeps both held records out", async () => {
+    vi.resetModules();
+    vi.stubEnv("DATABASE_URL", "");
+    vi.doMock("next/cache", () => ({ cacheTag: () => {}, cacheLife: () => {} }));
+    const { getPortfolio, getProject, getProjectsForDepartment } = await import("@/lib/server/portfolio");
+    const all = await getPortfolio();
+    expect(all).toHaveLength(17);
+    expect(all.map((p) => p.slug)).not.toContain("omaxe-ltd");
+    expect(all.map((p) => p.slug)).not.toContain("alt-f-coworking");
+    for (const p of all) {
+      expect(p.handle, p.slug).toBeNull();
+      expect(p.instagramUrl, p.slug).toBeNull();
+      expect(p.approach, p.slug).toEqual([]);
+      expect(p.source, p.slug).toBeNull();
+      expect(p.verificationNote, p.slug).toBeNull();
+      expect(p.scope, p.slug).toEqual(EXPECTED_SCOPE[p.slug]);
+    }
+    expect((await getProject("syncfit"))?.handle).toBeNull();
+    for (const p of await getProjectsForDepartment("growth")) expect(p.instagramUrl).toBeNull();
+    vi.doUnmock("next/cache");
+    vi.unstubAllEnvs();
   });
 });

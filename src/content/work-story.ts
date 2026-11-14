@@ -11,7 +11,7 @@ export type WorkStoryStats = {
   /** Published, non-held records of every work type. */
   total: number;
   byType: Record<WorkType, number>;
-  /** Client projects that include work from each department. Only client work is counted as delivery. */
+  /** Published projects of the portfolio-project type that include work from each department (the internal work type is still named `client`). */
   clientByDepartment: Record<DepartmentId, number>;
 };
 
@@ -31,13 +31,13 @@ export function deriveWorkStoryStats(projects: readonly Project[]): WorkStorySta
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
-/** "7 of 18 client projects include Content Studio work." Honest at 0 and 1 as well. */
+/** "7 of 18 projects include Content Studio work." Honest at 0 and 1 as well. */
 export function departmentFact(count: number, clientTotal: number, departmentName: string) {
-  if (count === 0) return { figure: "0", of: `of ${clientTotal}`, text: `No client projects in the archive include ${departmentName} work yet.` };
+  if (count === 0) return { figure: "0", of: `of ${clientTotal}`, text: `No projects in the archive include ${departmentName} work yet.` };
   return {
     figure: String(count),
     of: `of ${clientTotal}`,
-    text: `${plural(count, "client project includes", "client projects include")} ${departmentName} work.`,
+    text: `${plural(count, "project includes", "projects include")} ${departmentName} work.`,
   };
 }
 
@@ -52,7 +52,7 @@ export const workStoryCopy = {
   read: {
     eyebrow: "How to read this work",
     title: "Every project is labelled for what it is.",
-    text: "Client work was delivered for the named brand. Concept work and capability showcases are never presented as client delivery.",
+    text: "Each portfolio project is listed under the brand's name. Concept work and capability showcases are always labelled as such.",
     none: "None published",
   },
   departments: {

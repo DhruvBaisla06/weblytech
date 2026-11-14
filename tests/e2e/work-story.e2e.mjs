@@ -245,7 +245,7 @@ describe("archive is unchanged and functional", () => {
     try {
       await ready(page);
       const cards = await page.locator("#projects ul.mt-8 > li").count();
-      const client = Number((await page.locator("#work-story-read dl div", { hasText: "Client work" }).locator("dd").innerText()).trim());
+      const client = Number((await page.locator("#work-story-read dl div", { hasText: "Portfolio project" }).locator("dd").innerText()).trim());
       assert.ok(client > 0 && client <= cards);
       assert.equal(await page.locator("text=ALT.F").count(), 0, "held record is not shown");
     } finally {

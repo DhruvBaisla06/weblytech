@@ -57,8 +57,8 @@ responsibility. The PDF is the owner's own published material, so the names are 
 brand shoots and reel production.
 
 Pages 7–12 and 23–25 also print "Objective: build recall through premium daily content" and "Direction: clean visuals,
-tight edits, restrained copy". These appear on the site as the project's direction. They read as template copy, so confirm
-they reflect each project. Pages 18–22 print "Quiet visuals. Strong recall."
+tight edits, restrained copy". They read as template copy. **Since 2026-11-14 the site does not show them** (see the owner decisions
+below); they stay on file. Pages 18–22 print "Quiet visuals. Strong recall.", which is hidden the same way.
 
 Not used: "FOLLOWERS: Public count to verify" (no counts are given, and none are shown), and Instagram tracking parameters
 (`igsh=`), which were stripped.
@@ -86,6 +86,32 @@ Still for the owner to confirm, all visible in CRM → Portfolio as "To verify":
 
 **Existing local databases** that were seeded before these corrections keep the old values, because the import never
 overwrites records. Edit those records in the CRM. A fresh database imports the corrected records.
+
+## Owner decisions on the public portfolio (Phase 2, recorded 2026-11-14)
+
+These were given by the owner in conversation. **An owner decision is not independent evidence.** The repository holds no client
+permission, contract, invoice or media-rights document, and none was provided. Nothing below verifies that any work was delivered,
+how it was commissioned, or who owns any linked content.
+
+| ID | Decision | Status of the evidence | Effect on the public site |
+|---|---|---|---|
+| D1 | The "Client work" label is replaced by the neutral **"Portfolio project"** ("A project in Webly Tech's portfolio.") | Owner direction. The engagement type of each project (direct, through an agency, other) is **unknown** | New label everywhere the type shows; the story copy no longer says work was "delivered for the named brand" |
+| D2 | Public **naming** of the 17 published brands is approved | **Owner assertion only.** No documents on file. This is **not** permission for logos, handles, Instagram links, reels or other media | Brand names stay public |
+| D3 | All existing **service lists are retained exactly**, including "website development" for Nourished with Ruchika Chawla and Syncfit; no website URL or further claim is added | An owner decision, **not verification**. 14 projects share one identical five-item list from the PDF's "Full stack" shorthand, and summaries omit items on 15 of 17 | None: lists unchanged |
+| D4 | **Typography and designed placeholders** only; no invented imagery, screenshots, results, testimonials, metrics, logos or reels; nothing implies ownership of third-party media | Owner direction. There is no media | The Work section shows "Project imagery is not published yet." |
+| D5 | **All handles, Instagram links and reel buttons are hidden** until separately approved | Permission for handles and links is **not** documented | Hidden on every portfolio card, project page and project section. Company-level links are outside this restriction. The data stays on file |
+| D6 | "Lead team" becomes **"Department"** | Owner direction | Project page sidebar label |
+| D7 | Page-level wording fixed: results sentence, the `/work` intro and meta description (no "software projects"), the paid-ads filter text (no "Google") | Owner direction; wording refined | Four text changes |
+| D8 | The **generic "Objective / Direction"** sections are removed until project-specific content is confirmed | Template copy, not project-specific | Hidden for the 12 published projects that had it; project-specific text, if added later, shows |
+| D9 | **Admin-only** media approval, editing of published content, featuring, reordering and deleting approved media; members work on drafts | A future requirement. **Not implemented** and not authorised yet | None yet |
+| D10 | **Omaxe Ltd and ALT.F Coworking stay held** | See their rows and the hold notes | Both return 404 |
+| D11 | The database state of the Omaxe row is **not assumed**; a separate read-only audit is to be run | Unknown | None |
+
+How it works: `toPublicProject()` in `src/content/projects.ts` returns the version of each project that may be shown, and
+`getPortfolio()` applies it to both the code records and database rows. Handles and Instagram links are controlled by
+`PORTFOLIO_VISIBILITY` (both off). Turning either on is a deliberate, reviewed code change after the owner approves. The projection also drops
+each project's internal `source` and review note, which are for the team and could contain handles and Instagram addresses. The stored records, the
+database and the CRM keep every field. The internal work type is still named `client`; only what the public sees changed.
 
 ## Concept work and capability showcases
 

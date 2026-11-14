@@ -226,12 +226,15 @@ describe("archive is unchanged and functional", () => {
       const all = await page.locator("#projects ul.mt-8 > li").count();
       assert.ok(all > 0);
       assert.match(await page.locator("#projects [aria-live=polite]").innerText(), new RegExp(`Showing ${all} `));
-      const filter = page.locator('#projects [role="group"] button').nth(4); // a category that is not "All work"
+      // Selected by accessible name, not position: which chips are drawn depends on the data (a chip that would show the same
+      // list as "All work" is left out), so an index would silently point at a different filter or at nothing.
+      const chips = page.locator("#projects").getByRole("group", { name: "Filter projects by category" });
+      const filter = chips.getByRole("button", { name: /^Paid ads & lead generation/ });
       const label = (await filter.innerText()).split("\n")[0].trim();
       await filter.click();
       await page.waitForFunction(() => location.search.includes("category="), null, { timeout: 8000 });
       assert.ok(label.length > 0);
-      await page.locator('#projects [role="group"] button').first().click();
+      await chips.getByRole("button", { name: /^All work/ }).click();
       await page.waitForFunction(() => !location.search.includes("category="), null, { timeout: 8000 });
       assert.equal(await page.locator("#projects ul.mt-8 > li").count(), all);
       assert.deepEqual(problems, []);

@@ -3,13 +3,14 @@ import { pageMetadata } from "@/lib/seo";
 import { TrackView } from "@/components/analytics/TrackView";
 import { CtaBand } from "@/components/layout/CtaBand";
 import { ContentCalendar } from "@/components/services/content/ContentCalendar";
+import { ContentOfferingsScatter } from "@/components/services/content/ContentOfferingsScatter";
 import { DesignStudio } from "@/components/services/content/DesignStudio";
 import { EditingTimeline } from "@/components/services/content/EditingTimeline";
 import { FilmingSet } from "@/components/services/content/FilmingSet";
 import { FormatPreviews } from "@/components/services/content/FormatPreviews";
 import { PhotographyEquipmentStage } from "@/components/services/content/PhotographyEquipmentStage";
 import { TiltBrushHeroStage } from "@/components/services/content/TiltBrushHeroStage";
-import { DemoFrame, Deliverables, Faqs, Offerings, Process, RelatedWork } from "@/components/services/shared";
+import { DemoFrame, Deliverables, Faqs, Process, RelatedWork } from "@/components/services/shared";
 import { Arrow, LinkButton } from "@/components/ui/button";
 import { Container, Section } from "@/components/ui/layout";
 import { departmentById } from "@/content/departments";
@@ -21,25 +22,25 @@ const contactHref = "/contact?service=content";
 
 export const metadata: Metadata = pageMetadata({ title: detail.metaTitle, description: detail.metaDescription, path: "/services/content-studio" });
 
-/** Section heading in the Content Studio voice: warm scene label + editorial serif. */
+/** Section heading in the Content Studio voice: warm amber-orange label + display headline. */
 function StudioHeading({ id, label, title, intro }: { id: string; label: string; title: string; intro?: string }) {
   return (
     <div className="mb-12 grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
       <TrackView event="service_page_view" props={{ service: "content" }} />
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#8a5a24]">{label}</p>
-        <h2 id={id} className="heading-headline mt-3 text-navy-900">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-electric-300">{label}</p>
+        <h2 id={id} className="heading-headline mt-3 text-white">
           {title}
         </h2>
       </div>
-      {intro && <p className="text-navy-900/70">{intro}</p>}
+      {intro && <p className="text-cream-100/70">{intro}</p>}
     </div>
   );
 }
 
 export default function ContentStudioPage() {
   return (
-    <div className="bg-cream-100 text-navy-900">
+    <div className="bg-navy-900 text-cream-50">
       {/* HERO: full-bleed interactive 3D Tilt Brush studio space */}
       <section aria-labelledby="content-title" className="relative min-h-[min(92svh,880px)] overflow-hidden bg-[#14110d] pt-[calc(var(--header-h)+3.5rem)] pb-24 text-cream-50 sm:pb-28">
         <TiltBrushHeroStage />
@@ -68,24 +69,24 @@ export default function ContentStudioPage() {
         </Container>
       </section>
 
-      <Section tone="light" space="lg" labelledBy="content-services">
+      <Section space="lg" labelledBy="content-services">
         <StudioHeading id="content-services" label="Services" title="One studio, every format." intro={detail.intro} />
-        <Offerings id="content" offerings={detail.offerings} />
+        <ContentOfferingsScatter offerings={detail.offerings} />
       </Section>
 
-      <Section tone="light" space="md" labelledBy="content-platforms" className="pt-0!">
+      <Section space="md" labelledBy="content-platforms" className="pt-0!">
         <StudioHeading id="content-platforms" label="Platforms" title="Made for where your audience watches." />
-        <ul className="grid gap-px overflow-hidden rounded-card border border-navy-900/15 bg-navy-900/15 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-px overflow-hidden rounded-card border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
           {platforms.map((p) => (
-            <li key={p.name} className="bg-cream-50 p-6">
-              <h3 className="font-display text-2xl">{p.name}</h3>
-              <p className="mt-2 text-sm text-navy-900/70">{p.formats}</p>
+            <li key={p.name} className="bg-navy-850 p-6">
+              <h3 className="font-display text-2xl text-white">{p.name}</h3>
+              <p className="mt-2 text-sm text-cream-100/70">{p.formats}</p>
             </li>
           ))}
         </ul>
       </Section>
 
-      <section id="set" aria-labelledby="content-demos" className="scroll-mt-24 bg-cream-200/60 py-20 sm:py-32">
+      <section id="set" aria-labelledby="content-demos" className="scroll-mt-24 border-y border-white/10 bg-navy-950 py-20 sm:py-32">
         <Container>
           <StudioHeading
             id="content-demos"
@@ -94,46 +95,46 @@ export default function ContentStudioPage() {
             intro="Light the subject, move the camera, cut the edit, design the post and plan the month. Everything here responds to you."
           />
           <div className="grid gap-20">
-            <DemoFrame tone="light" label="Filming" title="Light it, then move the camera" description="Choose a creator or product shoot, switch the softboxes, shift colour temperature and dolly from a wide to a close-up.">
+            <DemoFrame label="Filming" title="Light it, then move the camera" description="Choose a creator or product shoot, switch the softboxes, shift colour temperature and dolly from a wide to a close-up.">
               <FilmingSet />
             </DemoFrame>
-            <DemoFrame tone="light" label="Studio gear" title="Inside the lighting rig." description="Explore the studio photography setup in 3D: softboxes, strobes, backdrop stands and camera framing before your shoot day.">
+            <DemoFrame label="Studio gear" title="Inside the lighting rig." description="Explore the studio photography setup in 3D: softboxes, strobes, backdrop stands and camera framing before your shoot day.">
               <PhotographyEquipmentStage />
             </DemoFrame>
-            <DemoFrame tone="light" label="In the edit" title="The cut comes together" description="A real timeline structure with titles, picture, voice and music. Play it, or drag to scrub.">
+            <DemoFrame label="In the edit" title="The cut comes together" description="A real timeline structure with titles, picture, voice and music. Play it, or drag to scrub.">
               <EditingTimeline />
             </DemoFrame>
-            <DemoFrame tone="light" label="Design" title="Graphics that stay on brand" description="Pick a format and palette, then type a headline. Templates like these keep every post consistent.">
+            <DemoFrame label="Design" title="Graphics that stay on brand" description="Pick a format and palette, then type a headline. Templates like these keep every post consistent.">
               <DesignStudio />
             </DemoFrame>
-            <DemoFrame tone="light" label="Delivery" title="One shoot, every platform" description="The same material reframed for each placement, with captions kept inside safe zones.">
+            <DemoFrame label="Delivery" title="One shoot, every platform" description="The same material reframed for each placement, with captions kept inside safe zones.">
               <FormatPreviews />
             </DemoFrame>
-            <DemoFrame tone="light" label="Publishing" title="A calendar you can see" description="A sample fortnight of posts. Filter by platform to see each channel's rhythm.">
+            <DemoFrame label="Publishing" title="A calendar you can see" description="A sample fortnight of posts. Filter by platform to see each channel's rhythm.">
               <ContentCalendar />
             </DemoFrame>
           </div>
         </Container>
       </section>
 
-      <Section tone="light" space="lg" labelledBy="content-process">
+      <Section space="lg" labelledBy="content-process">
         <StudioHeading id="content-process" label="Production process" title="From brief to broadcast." />
         <Process id="content" steps={detail.process} />
       </Section>
 
-      <Section tone="light" space="md" labelledBy="content-deliverables" className="pt-0!">
+      <Section space="md" labelledBy="content-deliverables" className="pt-0!">
         <StudioHeading id="content-deliverables" label="Deliverables" title="What lands in your hands." />
-        <Deliverables groups={detail.deliverables} tone="content" />
+        <Deliverables groups={detail.deliverables} tone="engineering" />
       </Section>
 
-      <Section tone="light" space="lg" labelledBy="content-work">
+      <Section tone="deep" space="lg" divided labelledBy="content-work">
         <StudioHeading id="content-work" label="Portfolio" title="Selected productions" />
-        <RelatedWork id="content" light />
+        <RelatedWork id="content" />
       </Section>
 
-      <Section tone="light" space="md" labelledBy="content-faq" className="pt-0!">
+      <Section space="md" labelledBy="content-faq">
         <StudioHeading id="content-faq" label="FAQ" title="Before you book a shoot" />
-        <Faqs faqs={detail.faqs} tone="content" />
+        <Faqs faqs={detail.faqs} tone="engineering" />
       </Section>
 
       <CtaBand title={detail.cta.title} text={detail.cta.text} cta={detail.cta.label} href={contactHref} />

@@ -34,23 +34,6 @@ function forcedQuality(): SceneQuality | null {
 const QUALITY_KEY = "webly:studio-quality";
 const RANK: Record<SceneQuality, number> = { high: 2, balanced: 1, lite: 0 };
 
-/** Integrated and mobile GPUs on which the full tier never held its frame rate (the monitor always demoted them). */
-const WEAK_GPU = /Intel\(R\) (UHD|HD) Graphics|Intel\(R\) Graphics(?! Xe)|\bMali\b|\bAdreno\b|PowerVR/i;
-
-function probeGpuName(): string {
-  try {
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
-    if (!ctx) return "";
-    const ext = ctx.getExtension("WEBGL_debug_renderer_info");
-    const name = String(ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER));
-    ctx.getExtension("WEBGL_lose_context")?.loseContext();
-    return name;
-  } catch {
-    return "";
-  }
-}
-
 /** The tier the monitor settled on earlier in this browser session, if any (sessionStorage only; nothing persistent). */
 function storedQuality(): SceneQuality | null {
   try {
@@ -61,18 +44,15 @@ function storedQuality(): SceneQuality | null {
   }
 }
 
-/**
- * Starting at the tier the device will end up at avoids compiling a heavier tier that is thrown away seconds later.
- * Signals: reduced cores or memory, a known weak integrated GPU, and the tier already settled this session.
- * The RenderScheduler's monitor can still step down (never up) if the guess was optimistic.
- */
 function initialQuality(): SceneQuality {
   const forced = forcedQuality();
   if (forced) return forced;
-  if (typeof navigator === "undefined") return "high";
+  if (typeof navigator === "undefined") return "balanced";
   const cores = navigator.hardwareConcurrency ?? 8;
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
-  let tier: SceneQuality = cores <= 4 || memory <= 4 || WEAK_GPU.test(probeGpuName()) ? "balanced" : "high";
+  // Start at "balanced" by default (cuts cold shader warm-up from ~10s to ~1.6s and avoids the
+  // double-render planar reflector pass); drop to "lite" on very constrained devices.
+  let tier: SceneQuality = cores <= 2 || memory <= 2 ? "lite" : "balanced";
   const stored = storedQuality();
   if (stored && RANK[stored] < RANK[tier]) tier = stored;
   return tier;
@@ -91,9 +71,9 @@ function isSoftwareRenderer(gl: THREE.WebGLRenderer) {
 }
 
 /** Upper bound on one warm-up: after this the scene renders anyway (a driver without the extension, a stuck compile). */
-const WARMUP_TIMEOUT_MS = 20_000;
+const WARMUP_TIMEOUT_MS = 8_000;
 /** How long the first warm-up waits for the image-based-lighting environment before compiling without it. */
-const ENVIRONMENT_WAIT_MS = 6_000;
+const ENVIRONMENT_WAIT_MS = 1_500;
 
 /**
  * SHADER WARM-UP

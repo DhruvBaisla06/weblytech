@@ -3,15 +3,15 @@ import { pageMetadata } from "@/lib/seo";
 import { TrackView } from "@/components/analytics/TrackView";
 import { CtaBand } from "@/components/layout/CtaBand";
 import { ArchitectureDiagram } from "@/components/services/engineering/ArchitectureDiagram";
-import { BuildTerminal } from "@/components/services/engineering/BuildTerminal";
 import { CodeEditor } from "@/components/services/engineering/CodeEditor";
+import { EngineeringServicesRidge } from "@/components/services/engineering/EngineeringServicesRidge";
 import { MobilePreview } from "@/components/services/engineering/MobilePreview";
 import { ProjectPreviews } from "@/components/services/engineering/ProjectPreviews";
 import { TechStack } from "@/components/services/engineering/TechStack";
 import { WireframeAssembly } from "@/components/services/engineering/WireframeAssembly";
-import { DemoFrame, Deliverables, Faqs, Offerings, Process, RelatedWork } from "@/components/services/shared";
-import { Arrow, LinkButton } from "@/components/ui/button";
-import { Container, Section } from "@/components/ui/layout";
+import { DemoFrame, Deliverables, Faqs, Process, RelatedWork } from "@/components/services/shared";
+import { PrismaHero } from "@/components/ui/prisma-hero";
+import { Section } from "@/components/ui/layout";
 import { departmentById } from "@/content/departments";
 import { services } from "@/content/services";
 
@@ -41,42 +41,27 @@ function EngHeading({ id, label, title, intro }: { id: string; label: string; ti
 export default function DigitalEngineeringPage() {
   return (
     <div className="bg-navy-900">
-      {/* HERO: a development environment. Copy left, live CI terminal right. */}
-      <section aria-labelledby="eng-title" className="relative overflow-hidden pt-[calc(var(--header-h)+3.5rem)] pb-20 sm:pb-28">
-        <div aria-hidden className="blueprint-grid absolute inset-0 mask-[radial-gradient(80%_70%_at_30%_30%,black,transparent)]" />
-        <Container className="relative grid items-center gap-14 lg:grid-cols-[1.15fr_1fr]">
-          <div>
-            <p className="font-mono text-xs text-electric-300">
-              ~/webly-tech/departments/<span className="text-white">01-digital-engineering</span>
-            </p>
-            <h1 id="eng-title" className="mt-6 text-4xl font-semibold leading-[1.04] tracking-tight text-white sm:text-6xl">
-              {dept.headline}
-            </h1>
-            <p className="text-lead-copy mt-6 max-w-xl text-cream-100/75">{detail.proposition}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <LinkButton href={contactHref} size="lg">
-                {detail.cta.label} <Arrow />
-              </LinkButton>
-              <LinkButton href="#demos" variant="secondary" size="lg">
-                See how we build
-              </LinkButton>
-            </div>
-            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-cream-100/55" aria-label="What we build">
-              {detail.offerings.map((o) => (
-                <li key={o.title}>
-                  <span className="text-electric-400">▸</span> {o.title}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <BuildTerminal compact />
-        </Container>
-      </section>
+      <PrismaHero
+        id="eng-title"
+        eyebrow="~/webly-tech/departments/01-digital-engineering"
+        title={dept.name}
+        accentMark="*"
+        subtitle={dept.headline}
+        description={detail.proposition}
+        ctaLabel={detail.cta.label}
+        ctaHref={contactHref}
+        secondaryCta={{ label: "See how we build", href: "#demos" }}
+        tags={detail.offerings.map((o) => o.title)}
+        imageSrc="/images/engineering-hero.jpg"
+        imageAlt="Software engineer working on a glowing laptop on a grassy cliff above golden clouds"
+      />
 
-      <Section labelledBy="eng-services" space="md">
-        <EngHeading id="eng-services" label="services" title="What we build" intro={detail.intro} />
-        <Offerings id="engineering" offerings={detail.offerings} />
-      </Section>
+      <EngineeringServicesRidge
+        offerings={detail.offerings}
+        intro={detail.intro}
+        ctaLabel={detail.cta.label}
+        ctaHref={contactHref}
+      />
 
       <Section id="demos" tone="deep" space="lg" divided labelledBy="eng-demos">
         <EngHeading

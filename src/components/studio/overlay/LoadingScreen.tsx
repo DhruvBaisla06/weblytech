@@ -13,7 +13,7 @@ export function LoadingScreen({ visible, onUseLite }: { visible: boolean; onUseL
 
   useEffect(() => {
     if (!visible) return;
-    const t = setTimeout(() => setSlow(true), 12000);
+    const t = setTimeout(() => setSlow(true), 5000);
     return () => clearTimeout(t);
   }, [visible]);
 
@@ -26,7 +26,7 @@ export function LoadingScreen({ visible, onUseLite }: { visible: boolean; onUseL
     >
       <div className="w-60 text-center">
         <div className="relative h-px overflow-hidden bg-white/10">
-          <span className="absolute inset-y-0 left-0 w-1/3 animate-[standby_1.4s_var(--ease-cinematic)_infinite] bg-electric-400 shadow-[0_0_12px_rgba(91,140,246,0.9)]" />
+          <span className="absolute inset-y-0 left-0 w-1/3 animate-[standby_1.4s_var(--ease-cinematic)_infinite] bg-electric-400 shadow-[0_0_12px_rgba(251,146,60,0.9)]" />
         </div>
         <p className="mt-4 font-mono text-[0.68rem] uppercase tracking-[0.2em] text-cream-100/55">
           {/* constant label: swapping text mid-fade showed through the intro wordmark */}

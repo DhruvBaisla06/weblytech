@@ -29,7 +29,7 @@ import { IDLE_REST_MS } from "./studio-config";
  * quality tier (high to balanced below 40 fps, balanced to lite below 30 fps)
  * after two consecutive slow windows.
  */
-const AMBIENT_FPS = 30;
+const AMBIENT_FPS = 12;
 const SLOW_BELOW: Record<SceneQuality, number> = { high: 40, balanced: 30, lite: 0 };
 
 export function RenderScheduler({ quality, onSlow }: { quality: SceneQuality; onSlow: () => void }) {

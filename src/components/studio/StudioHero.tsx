@@ -84,12 +84,13 @@ export function StudioHero() {
     [router],
   );
 
-  // Prefetch department routes so entering feels instant.
+  // Prefetch department routes only after the studio is ready (or in lite mode) so it never competes with initial load.
   useEffect(() => {
+    if (!canvasReady && mode !== "lite") return;
     ["/services/digital-engineering", "/services/content-studio", "/services/growth-lab", "/contact"].forEach((href) =>
       router.prefetch(href),
     );
-  }, [router]);
+  }, [router, canvasReady, mode]);
 
   const explore = () => {
     track("cta_click", { cta: "explore_studio" });
@@ -109,7 +110,7 @@ export function StudioHero() {
           className={`absolute inset-0 transition-opacity duration-1000 ${mode === "full" && canvasReady ? "opacity-0" : "opacity-100"}`}
           style={{
             background:
-              "radial-gradient(60% 50% at 20% 35%, rgba(37,99,235,0.28), transparent 70%), radial-gradient(40% 40% at 55% 40%, rgba(244,201,138,0.16), transparent 70%), radial-gradient(45% 45% at 85% 35%, rgba(125,211,252,0.18), transparent 70%), #060a15",
+              "radial-gradient(60% 50% at 20% 35%, rgba(249,115,22,0.26), transparent 70%), radial-gradient(40% 40% at 55% 40%, rgba(251,146,60,0.16), transparent 70%), radial-gradient(45% 45% at 85% 35%, rgba(253,186,116,0.14), transparent 70%), #070504",
           }}
         />
         {mode === "lite" && (

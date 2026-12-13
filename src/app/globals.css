@@ -2,36 +2,47 @@
 
 /* ------------------------------------------------------------------
    Webly Tech design tokens
-   Brand: deep navy, electric blue, white, restrained cream.
+   Theme: warm obsidian, vibrant burnt-orange accent, crisp white & stone.
    ------------------------------------------------------------------ */
 @theme {
-  --color-navy-950: #060a15;
-  --color-navy-900: #0a0f1e;
-  --color-navy-850: #0e1426;
-  --color-navy-800: #121a30;
-  --color-navy-700: #1b2541;
-  --color-navy-600: #2a3658;
-  --color-navy-400: #5d6a8c;
-  --color-navy-300: #8b96b3;
+  --color-navy-950: #070504;
+  --color-navy-900: #0c0908;
+  --color-navy-850: #14100d;
+  --color-navy-800: #1c1612;
+  --color-navy-700: #29201a;
+  --color-navy-600: #3d3027;
+  --color-navy-400: #877a70;
+  --color-navy-300: #b2a69c;
 
-  --color-electric-300: #93b4fb;
-  --color-electric-400: #5b8cf6;
-  --color-electric-500: #2563eb;
-  --color-electric-600: #1d4fd0;
-  --color-electric-700: #1a3fa3;
+  --color-electric-300: #fdba74;
+  --color-electric-400: #fb923c;
+  --color-electric-500: #f97316;
+  --color-electric-600: #ea580c;
+  --color-electric-700: #c2410c;
 
-  --color-cream-50: #fbf8f2;
-  --color-cream-100: #f4efe4;
-  --color-cream-200: #e9e0cd;
-  --color-cream-300: #d8cbb0;
+  --color-cream-50: #faf7f5;
+  --color-cream-100: #f3ede7;
+  --color-cream-200: #e6dcd2;
+  --color-cream-300: #d1c2b4;
 
   /* Signal colours used sparingly inside demos only */
   --color-signal-amber: #f5b544;
   --color-signal-red: #ef4444;
   --color-signal-green: #34d399;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
+  /* Semantic UI tokens (aligned to warm obsidian + orange palette) */
+  --color-background: #0c0908;
+  --color-foreground: #faf7f5;
+  --color-card: #14100d;
+  --color-card-foreground: #faf7f5;
+  --color-muted: #1c1612;
+  --color-muted-foreground: #b2a69c;
+  --color-border: rgb(250 247 245 / 0.12);
+  --color-ring: #fb923c;
+  --color-chart-2: #f97316;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
 
   --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
@@ -39,14 +50,14 @@
 
   /* ---- Type scale (fluid). Use with font-display for editorial headings. ---- */
   --text-display-xl: clamp(2.75rem, 1.55rem + 4.8vw, 5.75rem);
-  --text-display-xl--line-height: 0.98;
-  --text-display-xl--letter-spacing: -0.02em;
+  --text-display-xl--line-height: 0.96;
+  --text-display-xl--letter-spacing: -0.03em;
   --text-display: clamp(2.25rem, 1.5rem + 3vw, 4.25rem);
-  --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.015em;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.025em;
   --text-headline: clamp(1.875rem, 1.4rem + 1.9vw, 3rem);
-  --text-headline--line-height: 1.08;
-  --text-headline--letter-spacing: -0.01em;
+  --text-headline--line-height: 1.06;
+  --text-headline--letter-spacing: -0.02em;
   --text-title: clamp(1.25rem, 1.12rem + 0.55vw, 1.625rem);
   --text-title--line-height: 1.25;
   --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
@@ -59,9 +70,9 @@
   --radius-card: 6px;
   --radius-panel: 10px;
 
-  /* ---- Elevation: light, not drop shadows ---- */
-  --shadow-practical: 0 0 0 1px rgb(91 140 246 / 0.35), 0 12px 40px -14px rgb(37 99 235 / 0.75);
-  --shadow-panel: 0 30px 80px -40px rgb(0 0 0 / 0.8);
+  /* ---- Elevation: warm practical glow ---- */
+  --shadow-practical: 0 0 0 1px rgb(251 146 60 / 0.38), 0 12px 40px -14px rgb(249 115 22 / 0.72);
+  --shadow-panel: 0 30px 80px -40px rgb(0 0 0 / 0.85);
 }
 
 :root {

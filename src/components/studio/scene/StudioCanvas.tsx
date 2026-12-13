@@ -220,8 +220,8 @@ export default function StudioCanvas({ reducedMotion, onEnter, onReady, onContex
       <SceneSettingsContext.Provider value={{ reducedMotion, quality }}>
         <Canvas
           frameloop={onScreen && warm ? "demand" : "never"}
-          shadows="percentage"
-          dpr={quality === "high" ? [1, 1.75] : quality === "balanced" ? [1, 1.25] : 0.65}
+          shadows={quality === "high" ? "percentage" : false}
+          dpr={quality === "high" ? [1, 1.5] : quality === "balanced" ? 1 : 0.65}
           camera={{ fov: CAMERA.fov, near: 0.1, far: 80, position: CAMERA.overview.position }}
           gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}
           onCreated={({ gl, scene, camera }) => {

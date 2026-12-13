@@ -17,7 +17,7 @@ export function StudioGrounding() {
     <ContactShadows
       position={[0, 0.006, (ROOM.front + ROOM.back) / 2]}
       scale={[ROOM.halfWidth * 2, ROOM.front - ROOM.back]}
-      resolution={1024}
+      resolution={512}
       far={3}
       blur={2.2}
       opacity={0.6}

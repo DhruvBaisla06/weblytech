@@ -47,22 +47,28 @@ export function RenderScheduler({ quality, onSlow }: { quality: SceneQuality; on
   }, []);
 
   useEffect(() => {
+    let lastPointerWake = 0;
     const wake = () => {
       rig.lastWake = performance.now();
       invalidate();
     };
+    const wakePointer = () => {
+      const now = performance.now();
+      if (now - lastPointerWake < 32) return;
+      lastPointerWake = now;
+      rig.lastWake = now;
+      invalidate();
+    };
     wake();
     const unsubscribe = studio.subscribe(wake);
-    window.addEventListener("pointermove", wake, { passive: true });
+    window.addEventListener("pointermove", wakePointer, { passive: true });
     window.addEventListener("pointerdown", wake, { passive: true });
     window.addEventListener("keydown", wake);
-    window.addEventListener("scroll", wake, { passive: true });
     return () => {
       unsubscribe();
-      window.removeEventListener("pointermove", wake);
+      window.removeEventListener("pointermove", wakePointer);
       window.removeEventListener("pointerdown", wake);
       window.removeEventListener("keydown", wake);
-      window.removeEventListener("scroll", wake);
     };
   }, [invalidate]);
 

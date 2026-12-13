@@ -7,7 +7,8 @@ import { DesignStudio } from "@/components/services/content/DesignStudio";
 import { EditingTimeline } from "@/components/services/content/EditingTimeline";
 import { FilmingSet } from "@/components/services/content/FilmingSet";
 import { FormatPreviews } from "@/components/services/content/FormatPreviews";
-import { HeroSet } from "@/components/services/content/HeroSet";
+import { PhotographyEquipmentStage } from "@/components/services/content/PhotographyEquipmentStage";
+import { TiltBrushHeroStage } from "@/components/services/content/TiltBrushHeroStage";
 import { DemoFrame, Deliverables, Faqs, Offerings, Process, RelatedWork } from "@/components/services/shared";
 import { Arrow, LinkButton } from "@/components/ui/button";
 import { Container, Section } from "@/components/ui/layout";
@@ -39,26 +40,22 @@ function StudioHeading({ id, label, title, intro }: { id: string; label: string;
 export default function ContentStudioPage() {
   return (
     <div className="bg-cream-100 text-navy-900">
-      {/* HERO: a warm, lit production set */}
-      <section aria-labelledby="content-title" className="grain relative overflow-hidden bg-[#14110d] pt-[calc(var(--header-h)+3.5rem)] pb-24 text-cream-50 sm:pb-28">
-        <div
-          aria-hidden
-          className="absolute inset-0"
-          style={{ background: "radial-gradient(45% 60% at 78% 30%, rgba(244,201,138,0.22), transparent 70%), radial-gradient(30% 40% at 10% 85%, rgba(91,140,246,0.12), transparent 70%)" }}
-        />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 flex h-6 items-center gap-3 overflow-hidden bg-black/60 px-3">
+      {/* HERO: full-bleed interactive 3D Tilt Brush studio space */}
+      <section aria-labelledby="content-title" className="relative min-h-[min(92svh,880px)] overflow-hidden bg-[#14110d] pt-[calc(var(--header-h)+3.5rem)] pb-24 text-cream-50 sm:pb-28">
+        <TiltBrushHeroStage />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-6 items-center gap-3 overflow-hidden bg-black/60 px-3">
           {Array.from({ length: 60 }, (_, i) => (
             <span key={i} className="h-2.5 w-4 shrink-0 rounded-xs bg-cream-50/20" />
           ))}
         </div>
-        <Container className="relative grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
-          <div>
+        <Container className="pointer-events-none relative z-30 flex min-h-[calc(min(92svh,880px)-var(--header-h)-9rem)] items-center">
+          <div className="max-w-2xl">
             <p className="eyebrow text-[#e6b778]">Department {dept.index} · Content Studio</p>
             <h1 id="content-title" className="mt-6 font-display text-5xl leading-[1.02] sm:text-7xl">
               Make Your Brand <em className="text-[#e6b778]">Impossible</em> to Ignore.
             </h1>
-            <p className="text-lead-copy mt-6 max-w-xl text-cream-100/75">{detail.proposition}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <p className="text-lead-copy mt-6 max-w-xl text-cream-100/80">{detail.proposition}</p>
+            <div className="pointer-events-auto mt-9 flex flex-wrap gap-3">
               <LinkButton href={contactHref} variant="light" size="lg">
                 {detail.cta.label} <Arrow />
               </LinkButton>
@@ -66,9 +63,8 @@ export default function ContentStudioPage() {
                 Step onto the set
               </LinkButton>
             </div>
-            <p className="mt-10 font-mono text-xs text-cream-100/55">{platforms.map((p) => p.name).join(" · ")}</p>
+            <p className="mt-10 font-mono text-xs text-cream-100/60">{platforms.map((p) => p.name).join(" · ")}</p>
           </div>
-          <HeroSet className="w-full max-w-xl justify-self-center" />
         </Container>
       </section>
 
@@ -100,6 +96,9 @@ export default function ContentStudioPage() {
           <div className="grid gap-20">
             <DemoFrame tone="light" label="Filming" title="Light it, then move the camera" description="Choose a creator or product shoot, switch the softboxes, shift colour temperature and dolly from a wide to a close-up.">
               <FilmingSet />
+            </DemoFrame>
+            <DemoFrame tone="light" label="Studio gear" title="Inside the lighting rig." description="Explore the studio photography setup in 3D: softboxes, strobes, backdrop stands and camera framing before your shoot day.">
+              <PhotographyEquipmentStage />
             </DemoFrame>
             <DemoFrame tone="light" label="In the edit" title="The cut comes together" description="A real timeline structure with titles, picture, voice and music. Play it, or drag to scrub.">
               <EditingTimeline />

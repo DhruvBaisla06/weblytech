@@ -93,6 +93,7 @@ body {
   background: var(--color-navy-900);
   color: var(--color-cream-50);
   font-family: var(--font-sans);
+  overflow-x: clip;
   text-rendering: optimizeLegibility;
 }
 

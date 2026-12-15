@@ -70,16 +70,16 @@ export function TiltBrushHeroStage() {
       {/* Left/bottom scrim so hero typography stays readable without blocking 3D interaction */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-20"
+        className="pointer-events-none absolute inset-0 z-20 bg-navy-950/45 sm:bg-transparent"
         style={{
-          background:
+          backgroundImage:
             "linear-gradient(90deg, rgba(12,9,8,0.86) 0%, rgba(12,9,8,0.52) 42%, rgba(12,9,8,0.08) 78%, transparent 100%), linear-gradient(to top, rgba(12,9,8,0.75) 0%, transparent 32%)",
         }}
       />
 
       {/* Interactive 3D navigation controls */}
       {show3d && (
-        <div className="pointer-events-auto absolute bottom-8 right-4 z-30 flex flex-wrap items-center gap-2 rounded-full border border-white/15 bg-navy-950/75 px-3 py-1.5 backdrop-blur-md sm:right-6 lg:right-10">
+        <div className="pointer-events-auto absolute inset-x-4 bottom-8 z-30 flex flex-wrap items-center justify-between gap-2 rounded-full border border-white/15 bg-navy-950/80 px-3 py-1.5 backdrop-blur-md sm:inset-x-auto sm:right-6 sm:justify-start lg:right-10">
           <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-cream-100/65 sm:inline">
             {ready ? "Drag to orbit · Scroll to zoom inside" : "Loading 3D studio…"}
           </span>

@@ -35,7 +35,7 @@ export function PhotographyEquipmentStage() {
   const show3d = webgl && !failed;
 
   return (
-    <div className="relative h-[420px] w-full overflow-hidden rounded-panel border border-navy-900/15 bg-[#14110d] shadow-panel sm:h-[520px]">
+    <div className="relative h-[320px] w-full overflow-hidden rounded-panel border border-navy-900/15 bg-[#14110d] shadow-panel sm:h-[520px]">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"

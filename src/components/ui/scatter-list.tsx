@@ -556,11 +556,11 @@ export function ScatterList({ items, duration = 1, elastic = true, stretch = 1, 
   }, [itemsKey, elastic, reducedMotion]);
 
   return (
-    <div ref={field} className={`relative h-[min(78svh,680px)] min-h-[520px] touch-pan-y overflow-hidden ${className}`}>
+    <div ref={field} className={`relative h-[640px] touch-pan-y overflow-hidden sm:h-[min(78svh,680px)] sm:min-h-[520px] ${className}`}>
       <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
       {children}
       {toggle && (
-        <div data-switch className="absolute top-6 right-6 z-10 flex gap-4 text-[15px] leading-5 font-medium">
+        <div data-switch className="absolute top-4 right-4 z-10 flex gap-3 text-sm leading-5 font-medium sm:top-6 sm:right-6 sm:gap-4 sm:text-[15px]">
           {(["scatter", "list"] as const).map((m) => (
             <button
               key={m}
@@ -578,15 +578,15 @@ export function ScatterList({ items, duration = 1, elastic = true, stretch = 1, 
         {items.map((it, i) => {
           const body = (
             <>
-              <span className="block text-[clamp(1.25rem,2.1vw,2.1rem)] leading-[1.04] font-medium tracking-[-0.025em]">{it.title}</span>
-              {it.note && <span className="mt-[0.9em] block text-[12px] leading-[1.35]">{it.note}</span>}
+              <span className="block text-[clamp(1rem,4.1vw,1.25rem)] leading-[1.08] font-medium tracking-[-0.025em] sm:text-[clamp(1.25rem,2.1vw,2.1rem)] sm:leading-[1.04]">{it.title}</span>
+              {it.note && <span className="mt-[0.65em] block text-[11px] leading-[1.35] sm:mt-[0.9em] sm:text-[12px]">{it.note}</span>}
             </>
           );
           return (
             <li
               key={it.title + i}
               data-entry
-              className="absolute top-0 left-0 w-[min(18rem,40vw)] transition-colors duration-300 ease-[cubic-bezier(0.65,0,0.35,1)] sm:w-[min(19rem,36vw)] lg:w-[min(21rem,26vw)]"
+              className="absolute top-0 left-0 w-[min(18rem,42vw)] transition-colors duration-300 ease-[cubic-bezier(0.65,0,0.35,1)] sm:w-[min(19rem,36vw)] lg:w-[min(21rem,26vw)]"
             >
               {it.href ? (
                 <a href={it.href} className="block focus-visible:text-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ink,currentColor)]">

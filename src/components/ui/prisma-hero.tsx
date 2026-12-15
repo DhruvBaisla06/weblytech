@@ -169,7 +169,7 @@ export function PrismaHero({
         ref={containerRef}
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
-        className="relative mx-auto flex min-h-[min(86svh,820px)] max-w-[90rem] flex-col justify-between overflow-hidden rounded-[18px] border border-white/12 bg-navy-950 shadow-panel"
+        className="relative mx-auto flex min-h-[76svh] max-w-[90rem] flex-col justify-between overflow-hidden rounded-[18px] border border-white/12 bg-navy-950 shadow-panel sm:min-h-[min(86svh,820px)]"
       >
         {/* Moving atmospheric backdrop */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -231,7 +231,7 @@ export function PrismaHero({
         </div>
 
         {/* Top bar */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 pt-6 sm:px-10 sm:pt-8">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-5 pt-5 sm:px-10 sm:pt-8">
           {eyebrow ? (
             <p className="rounded-full border border-white/15 bg-navy-950/65 px-3.5 py-1.5 font-mono text-[11px] text-electric-300 backdrop-blur-md">
               {eyebrow}
@@ -255,11 +255,11 @@ export function PrismaHero({
         </div>
 
         {/* Bottom split: massive display title left, editorial proposition + pill CTA right */}
-        <div className="relative z-10 mt-auto flex flex-col justify-between gap-8 px-6 pb-8 pt-24 sm:px-10 sm:pb-10 lg:flex-row lg:items-end lg:gap-12">
+        <div className="relative z-10 mt-auto flex flex-col justify-between gap-6 px-5 pb-7 pt-16 sm:gap-8 sm:px-10 sm:pb-10 sm:pt-24 lg:flex-row lg:items-end lg:gap-12">
           <div className="max-w-3xl">
             <h1
               id={id}
-              className="font-display text-[clamp(3.1rem,8.4vw,7.25rem)] font-medium leading-[0.88] tracking-[-0.035em] text-cream-50"
+              className="font-display text-[clamp(2.2rem,10vw,3.1rem)] font-medium leading-[0.9] tracking-[-0.035em] text-cream-50 sm:text-[clamp(3.1rem,8.4vw,7.25rem)] sm:leading-[0.88]"
             >
               {title}
               {accentMark && (

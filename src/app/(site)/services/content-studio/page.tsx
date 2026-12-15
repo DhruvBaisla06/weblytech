@@ -42,7 +42,7 @@ export default function ContentStudioPage() {
   return (
     <div className="bg-navy-900 text-cream-50">
       {/* HERO: full-bleed interactive 3D Tilt Brush studio space */}
-      <section aria-labelledby="content-title" className="relative min-h-[min(92svh,880px)] overflow-hidden bg-[#14110d] pt-[calc(var(--header-h)+3.5rem)] pb-24 text-cream-50 sm:pb-28">
+      <section aria-labelledby="content-title" className="relative min-h-[min(92svh,880px)] overflow-hidden bg-[#14110d] pt-[calc(var(--header-h)+2.5rem)] pb-32 text-cream-50 sm:pt-[calc(var(--header-h)+3.5rem)] sm:pb-28">
         <TiltBrushHeroStage />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-6 items-center gap-3 overflow-hidden bg-black/60 px-3">
           {Array.from({ length: 60 }, (_, i) => (
@@ -52,7 +52,7 @@ export default function ContentStudioPage() {
         <Container className="pointer-events-none relative z-30 flex min-h-[calc(min(92svh,880px)-var(--header-h)-9rem)] items-center">
           <div className="max-w-2xl">
             <p className="eyebrow text-[#e6b778]">Department {dept.index} · Content Studio</p>
-            <h1 id="content-title" className="mt-6 font-display text-5xl leading-[1.02] sm:text-7xl">
+            <h1 id="content-title" className="mt-5 font-display text-4xl leading-[1.02] sm:mt-6 sm:text-7xl">
               Make Your Brand <em className="text-[#e6b778]">Impossible</em> to Ignore.
             </h1>
             <p className="text-lead-copy mt-6 max-w-xl text-cream-100/80">{detail.proposition}</p>

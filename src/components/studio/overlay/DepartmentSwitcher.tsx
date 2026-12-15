@@ -43,13 +43,21 @@ export function DepartmentSwitcher({ focused }: { focused: DepartmentId | null }
                   track("studio_department_focus", { department: d.id, via: "keyboard" });
                 }}
                 onKeyDown={(e) => onKeyDown(e, i)}
-                onClick={() => track("studio_department_enter", { department: d.id, via: "switcher" })}
-                className={`group flex h-full flex-col rounded-card px-3 py-2.5 transition-colors duration-300 sm:px-5 sm:py-3 ${
+                onClick={(e) => {
+                  if (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches && focused !== d.id) {
+                    e.preventDefault();
+                    studio.focus(d.id);
+                    track("studio_department_focus", { department: d.id, via: "touch" });
+                    return;
+                  }
+                  track("studio_department_enter", { department: d.id, via: "switcher" });
+                }}
+                className={`group flex h-full flex-col rounded-card px-2.5 py-2 transition-colors duration-300 sm:px-5 sm:py-3 ${
                   active ? "bg-white/10" : "hover:bg-white/5"
                 }`}
               >
-                <span className="font-mono text-[0.65rem] tracking-[0.14em] text-electric-300">{d.index}</span>
-                <span className="mt-0.5 truncate text-xs font-semibold text-white sm:text-sm">{d.name}</span>
+                <span className="font-mono text-[0.6rem] tracking-[0.14em] text-electric-300 sm:text-[0.65rem]">{d.index}</span>
+                <span className="mt-0.5 truncate text-[11px] font-semibold text-white sm:text-sm">{d.name}</span>
               </Link>
             </li>
           );

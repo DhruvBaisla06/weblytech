@@ -16,13 +16,10 @@ export function hasWebGL(): boolean {
 }
 
 /**
- * Decide which studio to render. Small screens get the lightweight layout
- * by design rather than a shrunken desktop scene.
+ * Decide which studio to render. Every device with WebGL gets the interactive
+ * 3D studio; devices without WebGL fall back to the lightweight layout.
  */
 export function detectStudioMode(): { mode: StudioMode; reason: "ok" | "small-screen" | "no-webgl" } {
   if (!hasWebGL()) return { mode: "lite", reason: "no-webgl" };
-  if (window.matchMedia("(max-width: 767px)").matches) return { mode: "lite", reason: "small-screen" };
-  // Phones in landscape: wide enough, but far too short for the scene plus the hero copy.
-  if (window.matchMedia("(pointer: coarse) and (max-height: 560px)").matches) return { mode: "lite", reason: "small-screen" };
   return { mode: "full", reason: "ok" };
 }

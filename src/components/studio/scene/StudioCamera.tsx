@@ -32,6 +32,21 @@ export function StudioCamera() {
     const { position: p, look: l, arc } = rig.camera;
     state.camera.position.set(p.x + rig.parallax.x, p.y + rig.parallax.y, p.z + arc);
     state.camera.lookAt(look.set(l.x, l.y, l.z));
+
+    // On narrow portrait screens (phones), widen vertical FOV in overview so all three departments
+    // stay visible together, then tighten FOV when zoomed into a focused department.
+    const cam = state.camera as THREE.PerspectiveCamera;
+    if ("fov" in cam) {
+      const aspect = state.size.width / Math.max(1, state.size.height);
+      const overviewFov = aspect < 1.1 ? Math.min(74, Math.max(CAMERA.fov, CAMERA.fov / Math.max(aspect, 0.56))) : CAMERA.fov;
+      const focusedFov = aspect < 1.1 ? 52 : CAMERA.fov;
+      const targetFov = focused ? focusedFov : overviewFov;
+      const nextFov = damp(cam.fov, targetFov, 4, dt);
+      if (Math.abs(nextFov - cam.fov) > 0.02) {
+        cam.fov = nextFov;
+        cam.updateProjectionMatrix();
+      }
+    }
   });
 
   return null;

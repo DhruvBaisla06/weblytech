@@ -175,14 +175,14 @@ export function StudioHero() {
               aria-hidden={focused ? true : undefined}
             >
               <p className="eyebrow text-electric-300">Webly Tech · Digital Studio</p>
-              <h1 id="hero-title" className="heading-display-xl mt-4">
+              <h1 id="hero-title" className="heading-display-xl mt-3 max-sm:text-[clamp(2.25rem,9.5vw,3rem)] sm:mt-4">
                 We build what <br className="hidden sm:block" />
                 moves business.
               </h1>
-              <p className="mt-5 max-w-xl text-base text-cream-100/75 sm:text-lg">
+              <p className="mt-3 max-w-xl text-sm text-cream-100/75 sm:mt-5 sm:text-lg">
                 Digital products. Content that connects. Growth that converts.
               </p>
-              <div className={`mt-7 flex w-fit flex-wrap gap-3 ${copyVisible && !focused ? "pointer-events-auto" : ""}`}>
+              <div className={`mt-5 flex w-fit flex-wrap gap-3 sm:mt-7 ${copyVisible && !focused ? "pointer-events-auto" : ""}`}>
                 <Button variant="secondary" onClick={explore} tabIndex={focused ? -1 : 0}>
                   Explore the studio
                 </Button>
